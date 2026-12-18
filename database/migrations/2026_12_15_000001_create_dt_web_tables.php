@@ -8,7 +8,7 @@ return new class extends Migration
 {
     private const TABLES = [
         'danh_muc', 'san_pham', 'quy_cach', 'san_pham_danh_muc',
-        'anh_quy_cach', 'banner', 'khuyen_mai', 'san_pham_khuyen_mai',
+        'anh_quy_cach', 'banner', 'khuyen_mai', 'quy_cach_khuyen_mai',
         'khach_hang', 'danh_gia_san_pham', 'xac_thuc_otp', 'quan_tri_vien',
         'don_hang', 'chi_tiet_don_hang',
     ];
@@ -21,7 +21,7 @@ return new class extends Migration
 
         // This branch installs the new schema into an empty development database.
         // Check old table names too, before executing any non-transactional DDL.
-        foreach ([...self::TABLES, 'anh_san_pham', 'nhom_san_pham'] as $table) {
+        foreach ([...self::TABLES, 'san_pham_khuyen_mai', 'anh_san_pham', 'nhom_san_pham'] as $table) {
             if (Schema::hasTable($table)) {
                 throw new RuntimeException("Bảng {$table} đã tồn tại. Chọn database phát triển trống cho schema mới; dữ liệu cũ không bị thay đổi.");
             }

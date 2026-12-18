@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'otp' => [
+        'url' => env('OTP_URL', 'https://besieuthidt.io.vn/sign-in'),
+        'send_field' => env('OTP_SEND_SUCCESS_FIELD', 'success'),
+        'verify_field' => env('OTP_VERIFY_SUCCESS_FIELD', 'success'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

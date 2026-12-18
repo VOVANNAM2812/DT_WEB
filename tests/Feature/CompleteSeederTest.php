@@ -33,6 +33,14 @@ class CompleteSeederTest extends TestCase
         $this->assertDatabaseCount('quan_tri_vien', 0);
         $this->assertDatabaseCount('quy_cach', 35);
         $this->assertDatabaseCount('anh_quy_cach', 149);
+        $images = collect($this->getJson('/san-pham')->assertOk()->json('data'))
+            ->pluck('quy_cachs')->flatten(1)->pluck('anhs')->flatten(1);
+        $this->assertCount(149, $images);
+        foreach ($images as $image) {
+            $path = rawurldecode(parse_url($image['url'], PHP_URL_PATH));
+            $this->assertSame('/'.$image['duong_dan_anh'], $path);
+            $this->assertFileExists(public_path(ltrim($path, '/')));
+        }
         $sources = collect(json_decode(file_get_contents(database_path('data/danh_muc_san_pham_drive.json')), true)['san_pham'])->keyBy('sku');
         foreach (DB::table('quy_cach')->get() as $variant) {
             $source = $sources[$variant->sku];
@@ -64,7 +72,7 @@ class CompleteSeederTest extends TestCase
         $this->assertDatabaseCount('danh_gia_san_pham', 10);
         $this->assertDatabaseCount('banner', 3);
         $this->assertDatabaseCount('khuyen_mai', 3);
-        $this->assertDatabaseCount('san_pham_khuyen_mai', 3);
+        $this->assertDatabaseCount('quy_cach_khuyen_mai', 3);
         $this->assertDatabaseCount('quan_tri_vien', 2);
         $this->assertDatabaseCount('xac_thuc_otp', 0);
         $this->assertTrue(Hash::check('DemoLocal!2026', DB::table('quan_tri_vien')->where('ten_dang_nhap', 'demo_nhanvien')->value('mat_khau_bam')));

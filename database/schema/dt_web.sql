@@ -72,11 +72,11 @@ CREATE TABLE khuyen_mai (
     CHECK (ngay_bat_dau <= ngay_ket_thuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
-CREATE TABLE san_pham_khuyen_mai (
-    ma_san_pham BIGINT UNSIGNED NOT NULL,
+CREATE TABLE quy_cach_khuyen_mai (
+    ma_quy_cach BIGINT UNSIGNED NOT NULL,
     ma_khuyen_mai BIGINT UNSIGNED NOT NULL,
-    PRIMARY KEY (ma_san_pham, ma_khuyen_mai),
-    FOREIGN KEY (ma_san_pham) REFERENCES san_pham(ma_san_pham) ON DELETE CASCADE,
+    PRIMARY KEY (ma_quy_cach, ma_khuyen_mai),
+    FOREIGN KEY (ma_quy_cach) REFERENCES quy_cach(ma_quy_cach) ON DELETE CASCADE,
     FOREIGN KEY (ma_khuyen_mai) REFERENCES khuyen_mai(ma_khuyen_mai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 

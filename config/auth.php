@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\KhachHang;
+use App\Models\QuanTriVien;
 use App\Models\User;
 
 return [
@@ -38,6 +40,8 @@ return [
     */
 
     'guards' => [
+        'admin' => ['driver' => 'session', 'provider' => 'admins'],
+        'customer' => ['driver' => 'session', 'provider' => 'customers'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -62,6 +66,8 @@ return [
     */
 
     'providers' => [
+        'admins' => ['driver' => 'eloquent', 'model' => QuanTriVien::class],
+        'customers' => ['driver' => 'eloquent', 'model' => KhachHang::class],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),

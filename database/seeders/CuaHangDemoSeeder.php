@@ -79,7 +79,7 @@ class CuaHangDemoSeeder extends Seeder
                 'ngay_bat_dau' => $today->copy()->addDays($start)->toDateString(),
                 'ngay_ket_thuc' => $today->copy()->addDays($end)->toDateString(),
             ], 'ma_khuyen_mai');
-            DB::table('san_pham_khuyen_mai')->insert(['ma_khuyen_mai' => $id, 'ma_san_pham' => $items[$sku]->ma_san_pham]);
+            DB::table('quy_cach_khuyen_mai')->insert(['ma_khuyen_mai' => $id, 'ma_quy_cach' => $items[$sku]->ma_quy_cach]);
         }
     }
 
