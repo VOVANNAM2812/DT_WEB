@@ -2,21 +2,72 @@
 
 namespace App\Services;
 
+use App\Enums\TrangThaiDonHang;
+use App\Http\Requests\DatHangRequest;
+use App\Http\Requests\TraCuuDonHangRequest;
+use App\Models\DonHang;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class StoreOrders
 {
-    public const TRANSITIONS = [
-        'cho_xac_nhan' => ['da_xac_nhan', 'da_huy'],
-        'da_xac_nhan' => ['dang_giao', 'da_huy'],
-        'dang_giao' => ['hoan_tat', 'giao_that_bai'],
-        'giao_that_bai' => ['dang_giao', 'da_hoan_hang'],
-        'hoan_tat' => [], 'da_huy' => [], 'da_hoan_hang' => [],
-    ];
+    public function __construct(private StoreSnapshot $snapshot) {}
 
-    public function place(array $data, ?int $customerId): object
+    public function checkout(DatHangRequest $request): DonHang
+    {
+        $data = $request->validated();
+        $customerId = $this->snapshot->customer($request)?->ma_khach_hang;
+        $key = $request->header('Idempotency-Key');
+        if ($key === null) {
+            $order = $this->place($data, $customerId);
+        } else {
+            Validator::validate(['key' => $key], ['key' => 'required|uuid']);
+            $cacheKey = 'checkout:'.hash('sha256', $request->session()->getId().':'.$key);
+            $fingerprint = hash('sha256', json_encode([$customerId, $data], JSON_THROW_ON_ERROR));
+            $order = Cache::lock($cacheKey.':lock', 60)->get(function () use ($cacheKey, $fingerprint, $data, $customerId) {
+                $previous = Cache::get($cacheKey);
+                if ($previous) {
+                    abort_if($previous['hash'] !== $fingerprint, 409, 'Khóa đặt hàng đã dùng cho nội dung khác.');
+
+                    return DonHang::where('ma_tra_cuu', $previous['code'])->firstOrFail();
+                }
+                $result = $this->place($data, $customerId);
+                Cache::put($cacheKey, ['hash' => $fingerprint, 'code' => $result->ma_tra_cuu], now()->addMinutes(15));
+
+                return $result;
+            });
+            abort_unless($order, 409, 'Yêu cầu đang được xử lý. Vui lòng thử lại với cùng khóa.');
+        }
+
+        return $this->remember($request, $order);
+    }
+
+    public function lookup(TraCuuDonHangRequest $request): DonHang
+    {
+        $data = $request->validated();
+        $order = DonHang::where('ma_tra_cuu', $data['code'])->where('so_dien_thoai_nhan', $data['phone'])->first();
+        abort_unless($order, 404, 'Mã đơn và số điện thoại không khớp.');
+
+        return $this->remember($request, $order);
+    }
+
+    private function remember(Request $request, DonHang $order): DonHang
+    {
+        if ($request->session()->hasAny(['store.customer_id', 'store.admin_id'])) {
+            return $order;
+        }
+
+        $ids = $request->session()->get('store.guest_orders', []);
+        $request->session()->put('store.guest_orders', array_slice([...array_diff($ids, [$order->getKey()]), $order->getKey()], -20));
+
+        return $order;
+    }
+
+    private function place(array $data, ?int $customerId): DonHang
     {
         return DB::transaction(function () use ($data, $customerId) {
             $ids = array_column($data['cart'], 'ma_quy_cach');
@@ -46,22 +97,31 @@ class StoreOrders
             ], 'ma_don_hang');
             DB::table('chi_tiet_don_hang')->insert(array_map(fn ($line) => ['ma_don_hang' => $id, ...$line], $lines));
 
-            return DB::table('don_hang')->where('ma_don_hang', $id)->first();
+            return DonHang::findOrFail($id);
         }, 3);
     }
 
-    public function transition(int $id, string $next, ?string $reason): void
+    public function transition(int $id, string $next, ?string $reason, bool $received = false): void
     {
-        DB::transaction(function () use ($id, $next, $reason) {
+        DB::transaction(function () use ($id, $next, $reason, $received) {
             $order = DB::table('don_hang')->where('ma_don_hang', $id)->lockForUpdate()->first();
             abort_unless($order, 404, 'Không tìm thấy đơn hàng.');
-            if (! in_array($next, self::TRANSITIONS[$order->trang_thai] ?? [], true)) {
+            if (! in_array(TrangThaiDonHang::tryFrom($next), TrangThaiDonHang::from($order->trang_thai)->tiepTheo(), true)) {
                 throw ValidationException::withMessages(['trang_thai' => 'Không thể chuyển trạng thái này hoặc thao tác đã được thực hiện.']);
             }
             $lines = DB::table('chi_tiet_don_hang')->where('ma_don_hang', $id)->get();
+            if ($lines->isEmpty()) {
+                throw ValidationException::withMessages(['trang_thai' => 'Đơn không có sản phẩm.']);
+            }
+            if ($next === 'da_hoan_hang' && ! $received) {
+                throw ValidationException::withMessages(['da_nhan_du_hang_con_ban_duoc' => 'Chưa xác nhận đã nhận đủ hàng còn bán được.']);
+            }
             $variants = DB::table('quy_cach')->whereIn('ma_quy_cach', $lines->pluck('ma_quy_cach'))
                 ->orderBy('ma_quy_cach')->lockForUpdate()->get()->keyBy('ma_quy_cach');
             $restore = ($next === 'da_huy' && $order->trang_thai === 'da_xac_nhan') || $next === 'da_hoan_hang';
+            if (($restore && $order->hoan_kho_luc !== null) || ($next === 'hoan_tat' && $order->thu_cod_luc !== null)) {
+                throw ValidationException::withMessages(['trang_thai' => 'Đã hoàn kho hoặc thu COD cho đơn này.']);
+            }
             if ($next === 'da_xac_nhan') {
                 foreach ($lines as $line) {
                     if (($variants->get($line->ma_quy_cach)?->so_luong_ton ?? -1) < $line->so_luong) {

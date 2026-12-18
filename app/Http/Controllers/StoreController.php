@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CapNhatTrangThaiRequest;
+use App\Http\Requests\DatHangRequest;
+use App\Http\Requests\TraCuuDonHangRequest;
 use App\Models\QuanTriVien;
 use App\Services\AdminSession;
 use App\Services\CompanyOtp;
@@ -15,7 +18,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class StoreController extends Controller
@@ -46,8 +48,8 @@ class StoreController extends Controller
                 'logout_customer' => $this->logout($r, 'customer_id'),
                 'otp_request' => $this->requestOtp($r),
                 'otp_verify' => $this->verifyOtp($r),
-                'checkout' => $this->checkout($r),
-                'lookup' => $this->lookup($r),
+                'checkout' => ['order' => $this->orders->checkout(app(DatHangRequest::class))],
+                'lookup' => ['order' => $this->orders->lookup(app(TraCuuDonHangRequest::class))],
                 'profile' => $this->profile($r),
                 'review' => $this->review($r),
                 'category_save' => $this->catalog->category($r),
@@ -172,40 +174,6 @@ class StoreController extends Controller
         return [];
     }
 
-    private function checkout(Request $r): array
-    {
-        $data = $r->validate(['ten_nguoi_nhan' => 'required|string|min:2|max:80',
-            'so_dien_thoai_nhan' => ['required', 'regex:/^0[0-9]{9}$/'], 'dia_chi_giao' => 'required|string|min:10|max:255',
-            'ghi_chu' => 'nullable|string|max:2000', 'cart' => 'required|array|min:1|max:50',
-            'cart.*.ma_quy_cach' => 'required|integer|distinct', 'cart.*.so_luong' => 'required|integer|min:1|max:10000']);
-        $order = $this->orders->place($data, $this->snapshot->customer($r)?->ma_khach_hang);
-        $this->rememberOrder($r, $order->ma_don_hang);
-
-        return ['order' => $order];
-    }
-
-    private function lookup(Request $r): array
-    {
-        $data = $r->validate(['code' => 'required|string|max:64', 'phone' => ['required', 'regex:/^0[0-9]{9}$/']]);
-        $order = DB::table('don_hang')->where('ma_tra_cuu', $data['code'])->where('so_dien_thoai_nhan', $data['phone'])->first();
-        abort_unless($order, 404, 'Mã đơn và số điện thoại không khớp.');
-        $this->rememberOrder($r, $order->ma_don_hang);
-
-        return ['order' => $order];
-    }
-
-    private function rememberOrder(Request $r, int $id): void
-    {
-        if ($r->session()->hasAny(['store.customer_id', 'store.admin_id'])) {
-            return;
-        }
-
-        // The old guest_order_ids also contained account orders. Never reuse that list.
-        $r->session()->put('store.guest_orders', array_slice(array_values(array_unique([
-            ...$r->session()->get('store.guest_orders', []), $id,
-        ])), -20));
-    }
-
     private function profile(Request $r): array
     {
         $data = $r->validate(['ho_ten' => 'required|string|min:2|max:80', 'email' => 'nullable|email|max:254', 'dia_chi' => 'nullable|string|max:255']);
@@ -226,9 +194,9 @@ class StoreController extends Controller
 
     private function orderStatus(Request $r): array
     {
-        $data = $r->validate(['id' => 'required|integer|exists:don_hang,ma_don_hang',
-            'status' => ['required', Rule::in(array_keys(StoreOrders::TRANSITIONS))], 'reason' => 'nullable|string|max:2000']);
-        $this->orders->transition($data['id'], $data['status'], $data['reason'] ?? null);
+        $r->validate(['id' => 'required|integer|min:1']);
+        $request = app(CapNhatTrangThaiRequest::class);
+        $this->orders->transition($r->integer('id'), $request->validated('status'), $request->validated('reason'), $request->boolean('da_nhan_du_hang_con_ban_duoc'));
 
         return [];
     }

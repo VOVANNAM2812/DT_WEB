@@ -36,7 +36,7 @@ class StoreSnapshot
             } else {
                 $q->whereIn('ma_don_hang', $request->session()->get('store.guest_orders', []));
             }
-        })->orderByDesc('ma_don_hang')->get();
+        })->orderByDesc('ngay_dat')->orderByDesc('ma_don_hang')->get();
         $reviews = DB::table('danh_gia_san_pham')->whereIn('ma_san_pham', $products->pluck('ma_san_pham'))->get();
         $customers = $admin ? DB::table('khach_hang')->get() : DB::table('khach_hang')
             ->whereIn('ma_khach_hang', $reviews->pluck('ma_khach_hang'))->get(['ma_khach_hang', 'ho_ten'])
