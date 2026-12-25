@@ -17,9 +17,10 @@ import {
 interface ProductCardProps {
   product: SanPham;
   initialVariantId?: number;
+  featured?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVariantId }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVariantId, featured = false }) => {
   const { db, addToCart } = useStore();
   const variants = useMemo(
     () => getProductVariants(db, product.ma_san_pham, true),
@@ -67,9 +68,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVarian
           }`}
         />
 
-        {/* Góc trên trái: Giảm giá / Hết hàng */}
-        {(discountPercent > 0 || outOfStock) && (
+        {/* Nhãn trạng thái sản phẩm */}
+        {(featured || discountPercent > 0 || outOfStock) && (
           <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+            {featured && (
+              <span className="rounded bg-[#006837] px-1.5 py-1 text-[11px] sm:text-[13px] font-bold leading-tight text-white shadow-sm">
+                Nổi bật
+              </span>
+            )}
             {discountPercent > 0 && (
               <span className="inline-flex items-center rounded-md bg-red-600 px-1.5 py-0.5 text-[11px] font-extrabold leading-tight text-white">
                 -{discountPercent}%
