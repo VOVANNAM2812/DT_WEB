@@ -1,3 +1,4 @@
+import { ProductSearch } from './ProductSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -561,36 +562,7 @@ export const CustomerLayout: React.FC = () => {
           </Link>
 
           {/* Desktop Search Form */}
-          <form
-            onSubmit={handleSearch}
-            className="hidden md:flex flex-1 max-w-xl items-center rounded-xl border border-stone-200 bg-stone-50/90 pl-3.5 pr-1 py-1 transition-all focus-within:border-brand-600 focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-100"
-          >
-            <Search size={16} className="text-stone-400 shrink-0 mr-2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm yến sào DTNest, KhaNest, rong nho Okinawa..."
-              aria-label="Tìm kiếm sản phẩm"
-              className="w-full bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Xóa từ khóa"
-                className="p-1 text-stone-400 hover:text-stone-700"
-              >
-                <X size={15} />
-              </button>
-            )}
-            <button
-              type="submit"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition-colors shrink-0"
-            >
-              Tìm kiếm
-            </button>
-          </form>
+          <ProductSearch query={query} setQuery={setQuery} onSearch={handleSearch} />
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -639,27 +611,7 @@ export const CustomerLayout: React.FC = () => {
         {/* Mobile Expandable Search Bar */}
         {mobileSearchOpen && (
           <div className="md:hidden border-t border-stone-200 bg-white px-3.5 py-2.5">
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center rounded-xl border border-brand-600 bg-stone-50 pl-3 pr-1 py-1"
-            >
-              <Search size={16} className="text-stone-400 shrink-0 mr-2" />
-              <input
-                type="text"
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Bạn muốn tìm sản phẩm gì?"
-                aria-label="Tìm kiếm sản phẩm"
-                className="w-full bg-transparent text-sm text-stone-900 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="ml-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white"
-              >
-                Tìm
-              </button>
-            </form>
+            <ProductSearch mobile query={query} setQuery={setQuery} onSearch={handleSearch} />
           </div>
         )}
       </header>
