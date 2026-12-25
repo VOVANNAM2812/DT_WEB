@@ -20,6 +20,17 @@ final class VariantPricing
             ->selectRaw('COALESCE(MAX(km.phan_tram_giam), 0)');
     }
 
+    /** Keep integer rounding identical to price() for each outer quy_cach row. */
+    public static function priceQuery(): Builder
+    {
+        $discount = self::discount();
+
+        return DB::query()->selectRaw(
+            'quy_cach.gia_ban - ((quy_cach.gia_ban * ('.$discount->toSql().')) DIV 100)',
+            $discount->getBindings()
+        );
+    }
+
     public static function price(int $base, int $discount): int
     {
         return $base - intdiv($base * $discount, 100);
