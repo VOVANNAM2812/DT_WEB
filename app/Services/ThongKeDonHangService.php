@@ -19,8 +19,12 @@ class ThongKeDonHangService
         // Cộng tiền hàng theo từng đơn trước, tránh nhân phí giao hàng với số dòng.
         $lines = DB::table('chi_tiet_don_hang')->groupBy('ma_don_hang')
             ->selectRaw('ma_don_hang, SUM(so_luong * don_gia_luc_dat) as tien_hang');
+        $discounts = DB::table('don_hang_voucher')->groupBy('ma_don_hang')
+            ->selectRaw("ma_don_hang, SUM(CASE WHEN nhom_voucher = 'tien_hang' THEN so_tien_giam ELSE 0 END) AS giam_hang,
+                SUM(CASE WHEN nhom_voucher = 'van_chuyen' THEN so_tien_giam ELSE 0 END) AS giam_ship");
         $daily = (clone $paid)->joinSub($lines, 'ct', 'ct.ma_don_hang', '=', 'don_hang.ma_don_hang')
-            ->selectRaw('DATE(thu_cod_luc) as ngay, COUNT(*) as so_don, SUM(tien_hang) as tien_hang, SUM(phi_giao_hang) as phi_giao_hang')
+            ->leftJoinSub($discounts, 'vc', 'vc.ma_don_hang', '=', 'don_hang.ma_don_hang')
+            ->selectRaw('DATE(thu_cod_luc) as ngay, COUNT(*) as so_don, SUM(tien_hang - COALESCE(giam_hang, 0)) as tien_hang, SUM(phi_giao_hang - COALESCE(giam_ship, 0)) as phi_giao_hang')
             ->groupByRaw('DATE(thu_cod_luc)')->orderBy('ngay')->get()
             ->map(fn ($row) => ['ngay' => $row->ngay, 'so_don' => $row->so_don,
                 'tien_hang' => (int) $row->tien_hang, 'phi_giao_hang' => (int) $row->phi_giao_hang,

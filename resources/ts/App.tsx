@@ -55,6 +55,10 @@ const AdminProductsPage = catalog('AdminProductsPage');
 const AdminPromotionFormPage = catalog('AdminPromotionFormPage');
 const AdminPromotionsPage = catalog('AdminPromotionsPage');
 
+const marketing = lazyPages(() => import('./pages/admin/AdminMarketing'));
+const AdminVouchers = marketing('AdminVouchers');
+const AdminFeatured = marketing('AdminFeatured');
+
 const operations = lazyPages(() => import('./pages/admin/AdminOperationsPages'));
 const AdminAccountFormPage = operations('AdminAccountFormPage');
 const AdminAccountsPage = operations('AdminAccountsPage');
@@ -150,6 +154,8 @@ export const App: React.FC = () => {
                 <Route path="banner" element={<AdminBannersPage />} />
                 <Route path="banner/them" element={<AdminBannerFormPage />} />
                 <Route path="banner/:bannerId" element={<AdminBannerFormPage />} />
+                <Route path="voucher" element={<AdminVouchers />} />
+                <Route path="san-pham-noi-bat" element={<AdminFeatured />} />
                 <Route path="khuyen-mai" element={<AdminPromotionsPage />} />
                 <Route path="khuyen-mai/them" element={<AdminPromotionFormPage />} />
                 <Route path="khuyen-mai/:promoId" element={<AdminPromotionFormPage />} />

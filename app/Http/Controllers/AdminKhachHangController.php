@@ -45,6 +45,8 @@ class AdminKhachHangController extends Controller
         $items = DB::table('chi_tiet_don_hang')->where('ma_don_hang', $maDonHang)
             ->orderBy('ma_quy_cach')->get();
 
+        $order->vouchers = DB::table('don_hang_voucher')->where('ma_don_hang', $maDonHang)->get();
+
         return response()->json(['don_hang' => $order, 'chi_tiet' => $items]);
     }
 

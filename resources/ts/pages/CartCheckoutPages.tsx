@@ -10,7 +10,6 @@ import {
   FileText,
   Lock,
   Mail,
-  MapPin,
   Minus,
   Phone,
   Plus,
@@ -20,6 +19,8 @@ import {
   Truck,
   User,
 } from 'lucide-react';
+import { CheckoutVouchers, useCheckoutVouchers } from './CheckoutVouchers';
+import { CheckoutAddress } from './CheckoutAddress';
 import { useStore } from '../context/StoreContext';
 import {
   formatDateTime,
@@ -477,7 +478,10 @@ export const CheckoutPage: React.FC = () => {
   const totalSavings = Math.max(0, originalSubtotal - subtotal);
   const shippingFee =
     subtotal === 0 || subtotal >= settings.freeShippingThreshold ? 0 : settings.defaultShippingFee;
-  const grandTotal = subtotal + shippingFee;
+  const vouchers = useCheckoutVouchers(JSON.stringify(cart), subtotal);
+  const quote = vouchers.quote;
+  const grandTotal = quote?.tong_tien ?? (subtotal + shippingFee);
+  const freeShipping = shippingFee === (quote?.giam_van_chuyen ?? 0);
   const remainingForFreeShip = Math.max(0, settings.freeShippingThreshold - subtotal);
 
   const quickNotes = ['Giao giờ hành chính', 'Gọi trước khi giao', 'Xuất hóa đơn VAT'];
@@ -589,12 +593,13 @@ export const CheckoutPage: React.FC = () => {
       ghiChu.trim(),
       emailHoaDon.trim() ? `[Email: ${emailHoaDon.trim()}]` : '',
     ].filter(Boolean);
-    if (submitting) return;
+    if (submitting || vouchers.blocked) return;
     setSubmitting(true);
     const res = await placeOrder({
       ten_nguoi_nhan: tenNguoiNhan,
       so_dien_thoai_nhan: sdtNhan,
       dia_chi_giao: diaChiGiao,
+      voucher_ids: quote?.voucher_ids ?? [],
       ghi_chu: noteParts.join(' '),
     });
     setSubmitting(false);
@@ -719,18 +724,11 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label co-label">
-                <MapPin size={14} /> Địa chỉ nhận hàng chi tiết *
-              </label>
-              <input
-                className="form-input"
-                required
-                value={diaChiGiao}
-                onChange={(e) => setDiaChiGiao(e.target.value)}
-                placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
-              />
-            </div>
+            <CheckoutAddress
+              key={currentCustomer?.ma_khach_hang ?? 'guest'}
+              profile={currentCustomer?.dia_chi ?? ''}
+              onChange={setDiaChiGiao}
+            />
 
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label co-label">
@@ -799,10 +797,10 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Free shipping indicator */}
-            <div className={`co-ship-banner ${shippingFee === 0 ? 'is-free' : ''}`}>
+            <div className={`co-ship-banner ${freeShipping ? 'is-free' : ''}`}>
               <Truck size={15} />
               <span>
-                {shippingFee === 0
+                {freeShipping
                   ? 'Chúc mừng! Đơn hàng được miễn phí vận chuyển toàn quốc.'
                   : `Mua thêm ${formatVND(remainingForFreeShip)} để được miễn phí vận chuyển.`}
               </span>
@@ -840,6 +838,8 @@ export const CheckoutPage: React.FC = () => {
               ))}
             </div>
 
+            <CheckoutVouchers state={vouchers} submitting={submitting} />
+
             {/* Cost Breakdown */}
             <div className="co-totals">
               <div className="co-total-row">
@@ -858,6 +858,12 @@ export const CheckoutPage: React.FC = () => {
                   {shippingFee === 0 ? 'Miễn phí' : formatVND(shippingFee)}
                 </strong>
               </div>
+              {!!quote?.giam_tien_hang && <div className="co-total-row is-saving">
+                <span>Voucher tiền hàng</span><strong>−{formatVND(quote.giam_tien_hang)}</strong>
+              </div>}
+              {!!quote?.giam_van_chuyen && <div className="co-total-row is-saving">
+                <span>Voucher vận chuyển</span><strong>−{formatVND(quote.giam_van_chuyen)}</strong>
+              </div>}
               <div className="co-grand-row">
                 <div>
                   <strong>Tổng thanh toán</strong>
@@ -867,7 +873,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            <button type="submit" disabled={submitting} className="btn btn-primary co-submit-btn">
+            <button type="submit" disabled={submitting || vouchers.blocked} className="btn btn-primary co-submit-btn">
               <Lock size={15} />
               <span>XÁC NHẬN ĐẶT HÀNG · {formatVND(grandTotal)}</span>
             </button>
@@ -893,7 +899,7 @@ export const CheckoutPage: React.FC = () => {
           <span>Tổng thanh toán</span>
           <strong>{formatVND(grandTotal)}</strong>
         </div>
-        <button type="submit" disabled={submitting} form="checkout-form" className="btn btn-primary co-mobile-bar-btn">
+        <button type="submit" disabled={submitting || vouchers.blocked} form="checkout-form" className="btn btn-primary co-mobile-bar-btn">
           Đặt hàng ngay
         </button>
       </div>

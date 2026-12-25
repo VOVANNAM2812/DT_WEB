@@ -30,7 +30,7 @@ class HoSoController extends Controller
 
     public function logout(Request $request): Response
     {
-        $request->session()->forget(['store.customer_id', 'store.otp_token', 'store.guest_order_ids', 'store.guest_orders']);
+        $request->session()->forget(['gio_hang', 'store.customer_id', 'store.otp_token', 'store.guest_order_ids', 'store.guest_orders']);
         $request->session()->regenerate(true);
 
         return response()->noContent();

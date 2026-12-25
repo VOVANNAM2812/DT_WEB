@@ -21,6 +21,7 @@ class StoreOrders
     {
         $data = $request->validated();
         $customerId = $this->snapshot->customer($request)?->ma_khach_hang;
+        $replayed = false;
         $key = $request->header('Idempotency-Key');
         if ($key === null) {
             $order = $this->place($data, $customerId);
@@ -28,11 +29,12 @@ class StoreOrders
             Validator::validate(['key' => $key], ['key' => 'required|uuid']);
             $cacheKey = 'checkout:'.hash('sha256', $request->session()->getId().':'.$key);
             $fingerprint = hash('sha256', json_encode([$customerId, $data], JSON_THROW_ON_ERROR));
-            $order = Cache::lock($cacheKey.':lock', 60)->get(function () use ($cacheKey, $fingerprint, $data, $customerId) {
+            $order = Cache::lock($cacheKey.':lock', 60)->get(function () use ($cacheKey, $fingerprint, $data, $customerId, &$replayed) {
                 $previous = Cache::get($cacheKey);
                 if ($previous) {
                     abort_if($previous['hash'] !== $fingerprint, 409, 'Khóa đặt hàng đã dùng cho nội dung khác.');
 
+                    $replayed = true;
                     return DonHang::where('ma_tra_cuu', $previous['code'])->firstOrFail();
                 }
                 $result = $this->place($data, $customerId);
@@ -41,6 +43,24 @@ class StoreOrders
                 return $result;
             });
             abort_unless($order, 409, 'Yêu cầu đang được xử lý. Vui lòng thử lại với cùng khóa.');
+        }
+
+        if (! $replayed) {
+            $selected = $request->session()->get('gio_hang.voucher', []);
+            $request->session()->put('gio_hang.voucher', array_diff($selected, $data['voucher_ids'] ?? []));
+        }
+        $items = $request->session()->get('gio_hang.items', []);
+        if (! $replayed && $items) {
+            foreach ($data['cart'] as $line) {
+                $id = $line['ma_quy_cach'];
+                if (isset($items[$id]) && ($items[$id] -= $line['so_luong']) <= 0) {
+                    unset($items[$id]);
+                }
+            }
+            $request->session()->put('gio_hang.items', $items);
+            if (! $items) {
+                $request->session()->forget('gio_hang.voucher');
+            }
         }
 
         return $this->remember($request, $order);
@@ -92,10 +112,12 @@ class StoreOrders
                 'ma_khach_hang' => $customerId, 'ten_nguoi_nhan' => trim($data['ten_nguoi_nhan']),
                 'so_dien_thoai_nhan' => $data['so_dien_thoai_nhan'], 'dia_chi_giao' => trim($data['dia_chi_giao']),
                 'ghi_chu' => $data['ghi_chu'] ?? null,
-                'phi_giao_hang' => $subtotal >= config('store.freeShippingThreshold') ? 0 : config('store.defaultShippingFee'),
+                'phi_giao_hang' => Vouchers::shipping($subtotal),
                 'trang_thai' => 'cho_xac_nhan',
             ], 'ma_don_hang');
             DB::table('chi_tiet_don_hang')->insert(array_map(fn ($line) => ['ma_don_hang' => $id, ...$line], $lines));
+
+            Vouchers::redeem($id, $subtotal, $data['voucher_ids'] ?? []);
 
             return DonHang::findOrFail($id);
         }, 3);
@@ -134,6 +156,9 @@ class StoreOrders
                     $query = DB::table('quy_cach')->where('ma_quy_cach', $line->ma_quy_cach);
                     $restore ? $query->increment('so_luong_ton', $line->so_luong) : $query->decrement('so_luong_ton', $line->so_luong);
                 }
+            }
+            if (in_array($next, ['da_huy', 'da_hoan_hang'], true)) {
+                Vouchers::release($id);
             }
             $changes = ['trang_thai' => $next];
             if ($next === 'hoan_tat') {

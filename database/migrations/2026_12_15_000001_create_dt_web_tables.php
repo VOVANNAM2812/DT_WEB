@@ -8,9 +8,9 @@ return new class extends Migration
 {
     private const TABLES = [
         'danh_muc', 'san_pham', 'quy_cach', 'san_pham_danh_muc',
-        'anh_quy_cach', 'banner', 'khuyen_mai', 'quy_cach_khuyen_mai',
+        'anh_quy_cach', 'san_pham_noi_bat', 'banner', 'khuyen_mai', 'quy_cach_khuyen_mai',
         'khach_hang', 'danh_gia_san_pham', 'xac_thuc_otp', 'quan_tri_vien',
-        'don_hang', 'chi_tiet_don_hang',
+        'don_hang', 'chi_tiet_don_hang', 'voucher', 'don_hang_voucher',
     ];
 
     public function up(): void

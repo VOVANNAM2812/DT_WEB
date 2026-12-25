@@ -354,7 +354,8 @@ export function getOrderSubtotal(db: DatabaseSchema, maDonHang: number): number 
 }
 
 export function getOrderTotal(db: DatabaseSchema, order: DonHang): number {
-  return getOrderSubtotal(db, order.ma_don_hang) + order.phi_giao_hang;
+  const discount = order.vouchers?.reduce((sum, item) => sum + Number(item.so_tien_giam), 0) ?? 0;
+  return getOrderSubtotal(db, order.ma_don_hang) + order.phi_giao_hang - discount;
 }
 
 export function getProductRating(db: DatabaseSchema, maSanPham: number): { avg: number; count: number } {

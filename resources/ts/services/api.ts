@@ -35,6 +35,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, key?:
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
     const reason = data?.errors && Object.values(data.errors).flat()[0];

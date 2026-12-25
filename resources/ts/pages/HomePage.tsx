@@ -123,6 +123,10 @@ export const HomePage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state]);
 
+  const featuredRank = useMemo(() => new Map(
+    (db.san_pham_noi_bat ?? []).map((item, index) => [item.ma_quy_cach, index] as const)
+  ), [db.san_pham_noi_bat]);
+
   const filteredEntries = useMemo(() => {
     const [priceMin, priceMax] = parsePriceRange(priceFilter);
 
@@ -156,7 +160,10 @@ export const HomePage: React.FC = () => {
       }
     }
 
-    if (sortBy === 'price_asc') {
+    if (sortBy === 'default' && featuredRank.size) {
+      const rank = (variant: QuyCach) => featuredRank.get(variant.ma_quy_cach) ?? featuredRank.size;
+      entries.sort((a, b) => rank(a.variant) - rank(b.variant));
+    } else if (sortBy === 'price_asc') {
       entries.sort((a, b) => a.finalPrice - b.finalPrice);
     } else if (sortBy === 'price_desc') {
       entries.sort((a, b) => b.finalPrice - a.finalPrice);
@@ -165,7 +172,7 @@ export const HomePage: React.FC = () => {
     }
 
     return entries;
-  }, [db, catFilter, brandFilters, priceFilter, otherFilters, sortBy]);
+  }, [db, catFilter, brandFilters, priceFilter, otherFilters, sortBy, featuredRank]);
 
   const shownEntries = filteredEntries.slice(0, visibleCount);
   const remaining = filteredEntries.length - shownEntries.length;
@@ -245,6 +252,7 @@ export const HomePage: React.FC = () => {
                 key={variant.ma_quy_cach}
                 product={product}
                 initialVariantId={variant.ma_quy_cach}
+                featured={featuredRank.has(variant.ma_quy_cach)}
               />
             ))}
           </section>

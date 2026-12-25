@@ -1,0 +1,16 @@
+.checkout-vouchers { display: grid; gap: 10px; margin: 16px 0; font-size: 14px; min-width: 0; }
+.checkout-vouchers header, .checkout-vouchers header strong, .voucher-entry, .voucher-picked {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.checkout-vouchers header button, .voucher-picked button, .checkout-vouchers [role=alert] button {
+  color: #006837; font-weight: 600; cursor: pointer; background: transparent; border: 0; padding: 4px;
+}
+.voucher-entry input { min-width: 0; flex: 1; }
+.voucher-entry button { white-space: nowrap; min-height: 42px; }
+.checkout-vouchers button:disabled { opacity: .6; cursor: default; }
+.voucher-picked { background: #edf8f1; color: #006837; padding: 6px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.voucher-list { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; }
+.voucher-list button { display: grid; gap: 3px; padding: 12px; background: white; border: 1px dashed #a4cbb4; border-radius: 8px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.voucher-list button:hover:enabled { background: #f3faf5; border-color: #006837; }
+.voucher-list em { margin-left: 6px; color: #006837; font-size: 12px; font-style: normal; }
+.checkout-vouchers [role=alert] { color: #a53019; }

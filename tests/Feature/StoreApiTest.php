@@ -66,6 +66,29 @@ class StoreApiTest extends StoreTestCase
         $this->assertDatabaseHas('don_hang', ['ma_don_hang' => $order->json('order.ma_don_hang'), 'phi_giao_hang' => 0]);
     }
 
+    public function test_legacy_product_promotion_can_be_narrowed_to_one_variant(): void
+    {
+        $this->login();
+        $items = DB::table('quy_cach')->whereIn('sku', ['DT-YDP70', 'DT-YDP70HQ'])->get()->keyBy('sku');
+        $box = $items['DT-YDP70HQ'];
+        $promotion = [
+            'ten_khuyen_mai' => 'Chương trình cũ', 'phan_tram_giam' => 20,
+            'ngay_bat_dau' => today()->subDay()->toDateString(), 'ngay_ket_thuc' => today()->addDay()->toDateString(),
+        ];
+        $id = $this->postJson('/api/admin/khuyen-mai', $promotion)->assertCreated()->json('ma_khuyen_mai');
+        $selection = ['ma_san_pham' => $box->ma_san_pham, 'ma_khuyen_mai' => $id];
+        $this->action('promotion_toggle', $selection)->assertOk();
+        $this->assertDatabaseCount('quy_cach_khuyen_mai', 2);
+        $this->getJson('/api/store')->assertOk()->assertJsonPath('db.san_pham_khuyen_mai.0.ma_khuyen_mai', $id);
+        $this->action('promotion_toggle', $selection)->assertOk();
+        $this->assertDatabaseCount('quy_cach_khuyen_mai', 0);
+        $this->action('promotion_toggle', $selection)->assertOk();
+        $this->putJson('/api/admin/khuyen-mai/'.$id, $promotion + ['quy_cach' => [$box->ma_quy_cach]])->assertOk();
+        $this->getJson('/api/store')->assertOk()->assertJsonCount(0, 'db.san_pham_khuyen_mai');
+        $this->assertDatabaseCount('quy_cach_khuyen_mai', 1);
+        $this->assertDatabaseHas('quy_cach_khuyen_mai', ['ma_khuyen_mai' => $id, 'ma_quy_cach' => $box->ma_quy_cach]);
+    }
+
     public function test_variant_promotion_matches_store_and_checkout_without_discounting_the_jar(): void
     {
         $this->login();

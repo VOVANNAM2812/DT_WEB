@@ -1,4 +1,4 @@
--- Schema 14 bang nghiep vu, doi chieu Google Docs ngay 15/12/2026.
+-- Schema 17 bang nghiep vu, bao gom voucher va don_hang_voucher.
 -- Gia, ton va anh theo quy_cach. Giao that bai chua hoan ton.
 CREATE TABLE danh_muc (
     ma_danh_muc BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -52,6 +52,17 @@ CREATE TABLE anh_quy_cach (
     thu_tu INT UNSIGNED NOT NULL DEFAULT 0,
     INDEX idx_anh_quy_cach_thu_tu (ma_quy_cach, thu_tu),
     FOREIGN KEY (ma_quy_cach) REFERENCES quy_cach(ma_quy_cach) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+CREATE TABLE san_pham_noi_bat (
+    ma_noi_bat BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ma_quy_cach BIGINT UNSIGNED NOT NULL,
+    thu_tu INT UNSIGNED NOT NULL DEFAULT 0,
+    hien_thi TINYINT NOT NULL DEFAULT 1 CHECK (hien_thi IN (0, 1)),
+    UNIQUE KEY uq_noi_bat_quy_cach (ma_quy_cach),
+    INDEX idx_noi_bat_hien_thi (hien_thi, thu_tu),
+    CONSTRAINT fk_noi_bat_quy_cach FOREIGN KEY (ma_quy_cach)
+        REFERENCES quy_cach(ma_quy_cach) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
 CREATE TABLE banner (
@@ -167,4 +178,34 @@ CREATE TABLE chi_tiet_don_hang (
     PRIMARY KEY (ma_don_hang, ma_quy_cach),
     FOREIGN KEY (ma_don_hang) REFERENCES don_hang(ma_don_hang),
     FOREIGN KEY (ma_quy_cach) REFERENCES quy_cach(ma_quy_cach)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+CREATE TABLE voucher (
+    ma_voucher BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ma_ap_dung VARCHAR(32) CHARACTER SET ascii NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(ma_ap_dung)) > 0),
+    ten_voucher VARCHAR(150) NOT NULL CHECK (CHAR_LENGTH(TRIM(ten_voucher)) > 0),
+    loai_giam VARCHAR(16) NOT NULL CHECK (loai_giam IN ('phan_tram','so_tien','van_chuyen')),
+    gia_tri_giam BIGINT UNSIGNED NOT NULL CHECK (gia_tri_giam > 0),
+    giam_toi_da BIGINT UNSIGNED NULL CHECK (giam_toi_da > 0),
+    don_toi_thieu BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    gioi_han_su_dung INT UNSIGNED NULL CHECK (gioi_han_su_dung > 0),
+    da_su_dung INT UNSIGNED NOT NULL DEFAULT 0,
+    ngay_bat_dau DATE NOT NULL,
+    ngay_ket_thuc DATE NOT NULL,
+    hien_thi TINYINT NOT NULL DEFAULT 1 CHECK (hien_thi IN (0,1)),
+    CHECK (ngay_bat_dau <= ngay_ket_thuc),
+    CHECK (loai_giam <> 'phan_tram' OR gia_tri_giam <= 100),
+    CHECK (gioi_han_su_dung IS NULL OR da_su_dung <= gioi_han_su_dung)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+CREATE TABLE don_hang_voucher (
+    ma_don_hang BIGINT UNSIGNED NOT NULL,
+    ma_voucher BIGINT UNSIGNED NOT NULL,
+    nhom_voucher VARCHAR(16) NOT NULL CHECK (nhom_voucher IN ('tien_hang','van_chuyen')),
+    ma_ap_dung_luc_dat VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    so_tien_giam BIGINT UNSIGNED NOT NULL CHECK (so_tien_giam > 0),
+    PRIMARY KEY (ma_don_hang, ma_voucher),
+    UNIQUE (ma_don_hang, nhom_voucher),
+    FOREIGN KEY (ma_don_hang) REFERENCES don_hang(ma_don_hang),
+    FOREIGN KEY (ma_voucher) REFERENCES voucher(ma_voucher)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
