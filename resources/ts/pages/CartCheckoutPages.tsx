@@ -30,6 +30,7 @@ import {
   getOrderSubtotal,
   getOrderTotal,
   getVariantPrimaryImage,
+  getVoucherLabel,
   handleImageError,
   ORDER_STATUS_META,
 } from '../utils/format';
@@ -1057,6 +1058,15 @@ export const OrderLookupPage: React.FC = () => {
                   {order.phi_giao_hang === 0 ? 'Miễn phí' : formatVND(order.phi_giao_hang)}
                 </strong>
               </span>
+              {order.vouchers?.map((v) => (
+                <React.Fragment key={v.ma_voucher}>
+                  <span>•</span>
+                  <span>
+                    {getVoucherLabel(v)}:{' '}
+                    <strong className="text-emerald-700">−{formatVND(v.so_tien_giam)}</strong>
+                  </span>
+                </React.Fragment>
+              ))}
               <span>•</span>
               <span>
                 Tổng thanh toán:{' '}

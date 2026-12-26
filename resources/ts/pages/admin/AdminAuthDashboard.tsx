@@ -42,8 +42,9 @@ import { TrangThaiDonHang } from '../../types';
 import {
   formatDateTime,
   formatVND,
+  getOrderItemRevenues,
   getOrderItems,
-  getOrderSubtotal,
+  getOrderRevenue,
   getOrderTotal,
   getProductBestDiscount,
   getProductPrimaryImage,
@@ -365,7 +366,7 @@ export const AdminDashboardPage: React.FC = () => {
   }, [db.don_hang, effectiveDateRange]);
 
   const totalRevenue = useMemo(
-    () => paidOrders.reduce((sum, d) => sum + getOrderSubtotal(db, d.ma_don_hang), 0),
+    () => paidOrders.reduce((sum, d) => sum + getOrderRevenue(db, d), 0),
     [db, paidOrders]
   );
 
@@ -412,7 +413,7 @@ export const AdminDashboardPage: React.FC = () => {
       const parts = dateKey.split('-');
       const label = parts.length === 3 ? `${parts[2]}/${parts[1]}` : dateKey;
       const cur = map.get(dateKey) ?? { key: dateKey, label, revenue: 0, orders: 0 };
-      cur.revenue += getOrderSubtotal(db, o.ma_don_hang);
+      cur.revenue += getOrderRevenue(db, o);
       cur.orders += 1;
       map.set(dateKey, cur);
     });
@@ -482,18 +483,16 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Horizontal bar ranking: Category Revenue & Product count
   const categoryStats = useMemo(() => {
-    const validIds = new Set(paidOrders.map((o) => o.ma_don_hang));
     const revenueMap = new Map<number, number>();
     const soldMap = new Map<number, number>();
 
-    db.chi_tiet_don_hang.forEach((ct) => {
-      if (!validIds.has(ct.ma_don_hang)) return;
+    paidOrders.flatMap((o) => getOrderItemRevenues(db, o)).forEach(({ item: ct, revenue }) => {
       const qc = db.quy_cach.find((q) => q.ma_quy_cach === ct.ma_quy_cach);
       const sp = qc ? db.san_pham.find((p) => p.ma_san_pham === qc.ma_san_pham) : undefined;
       if (!sp) return;
       revenueMap.set(
         sp.ma_danh_muc,
-        (revenueMap.get(sp.ma_danh_muc) ?? 0) + ct.don_gia_luc_dat * ct.so_luong
+        (revenueMap.get(sp.ma_danh_muc) ?? 0) + revenue
       );
       soldMap.set(sp.ma_danh_muc, (soldMap.get(sp.ma_danh_muc) ?? 0) + ct.so_luong);
     });
@@ -507,7 +506,7 @@ export const AdminDashboardPage: React.FC = () => {
         sold: soldMap.get(dm.ma_danh_muc) ?? 0,
       }))
       .sort((a, b) => b.revenue - a.revenue || b.productCount - a.productCount);
-  }, [db.danh_muc, db.san_pham, db.quy_cach, db.chi_tiet_don_hang, paidOrders]);
+  }, [db, paidOrders]);
 
   const maxCategoryMetric = Math.max(
     ...categoryStats.map((c) => (c.revenue > 0 ? c.revenue : c.productCount)),
@@ -549,11 +548,9 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Top selling products
   const topProducts = useMemo(() => {
-    const validIds = new Set(paidOrders.map((o) => o.ma_don_hang));
     const agg = new Map<number, { id: number; name: string; qty: number; revenue: number }>();
 
-    db.chi_tiet_don_hang.forEach((ct) => {
-      if (!validIds.has(ct.ma_don_hang)) return;
+    paidOrders.flatMap((o) => getOrderItemRevenues(db, o)).forEach(({ item: ct, revenue }) => {
       const qc = db.quy_cach.find((q) => q.ma_quy_cach === ct.ma_quy_cach);
       const spId = qc?.ma_san_pham ?? ct.ma_quy_cach;
       const sp = qc ? db.san_pham.find((p) => p.ma_san_pham === qc.ma_san_pham) : undefined;
@@ -564,14 +561,14 @@ export const AdminDashboardPage: React.FC = () => {
         revenue: 0,
       };
       cur.qty += ct.so_luong;
-      cur.revenue += ct.don_gia_luc_dat * ct.so_luong;
+      cur.revenue += revenue;
       agg.set(spId, cur);
     });
 
     return Array.from(agg.values())
       .sort((a, b) => b.revenue - a.revenue || b.qty - a.qty)
       .slice(0, 5);
-  }, [db.chi_tiet_don_hang, db.quy_cach, db.san_pham, paidOrders]);
+  }, [db, paidOrders]);
 
   const maxTopRevenue = Math.max(...topProducts.map((t) => t.revenue), 1);
 

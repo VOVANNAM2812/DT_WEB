@@ -112,8 +112,15 @@ export type TrangThaiDonHang =
   | 'da_hoan_hang'
   | 'da_huy';
 
+export interface DonHangVoucher {
+  ma_voucher: number;
+  nhom_voucher: 'tien_hang' | 'van_chuyen';
+  ma_ap_dung_luc_dat: string;
+  so_tien_giam: number;
+}
+
 export interface DonHang {
-  vouchers?: { so_tien_giam: number; ma_ap_dung_luc_dat: string }[];
+  vouchers?: DonHangVoucher[];
   ma_don_hang: number;
   ma_tra_cuu: string;
   ma_khach_hang: number | null;
