@@ -199,6 +199,82 @@ export function searchCatalogVariants(
   return matches;
 }
 
+/**
+ * Lấy danh sách sản phẩm gợi ý nổi bật khi người dùng mới nhấn vào ô tìm kiếm (chưa nhập từ khóa).
+ * Mỗi sản phẩm chọn 1 quy cách đại diện còn hàng, ưu tiên sản phẩm đang giảm giá và đa dạng danh mục.
+ */
+export function getDefaultSuggestedVariants(
+  db: DatabaseSchema,
+  limit = 6
+): SearchSuggestionItem[] {
+  const perProduct: SearchSuggestionItem[] = [];
+
+  for (const product of db.san_pham) {
+    if (product.hien_thi !== 1) continue;
+    const variants = getProductVariants(db, product.ma_san_pham, true);
+    if (variants.length === 0) continue;
+
+    const candidates: SearchSuggestionItem[] = variants.map((variant) => {
+      const { originalPrice, finalPrice, discountPercent } = getEffectiveVariantPrice(
+        db,
+        variant.ma_quy_cach,
+        variant.gia_ban
+      );
+      return {
+        product,
+        variant,
+        image: getVariantPrimaryImage(db, variant.ma_quy_cach),
+        originalPrice,
+        finalPrice,
+        discountPercent,
+        detailUrl: `/san-pham/${product.ma_danh_muc}/${product.ma_san_pham}?qc=${variant.ma_quy_cach}`,
+        score: (variant.so_luong_ton > 0 ? 100 : 0) + discountPercent,
+      };
+    });
+
+    // Ưu tiên quy cách còn hàng, có giảm giá cao hơn, rồi theo thứ tự mặc định
+    candidates.sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.variant.thu_tu - b.variant.thu_tu ||
+        a.variant.ma_quy_cach - b.variant.ma_quy_cach
+    );
+    perProduct.push(candidates[0]);
+  }
+
+  // Xen kẽ theo danh mục để danh sách gợi ý ban đầu phong phú (Yến sào & Rong nho)
+  const byCategory = new Map<number, SearchSuggestionItem[]>();
+  for (const item of perProduct) {
+    const catId = item.product.ma_danh_muc;
+    const list = byCategory.get(catId) ?? [];
+    list.push(item);
+    byCategory.set(catId, list);
+  }
+  for (const list of byCategory.values()) {
+    list.sort(
+      (a, b) =>
+        b.score - a.score || a.product.ma_san_pham - b.product.ma_san_pham
+    );
+  }
+
+  const queues = Array.from(byCategory.values());
+  const balanced: SearchSuggestionItem[] = [];
+  while (balanced.length < limit) {
+    let addedInRound = false;
+    for (const q of queues) {
+      const next = q.shift();
+      if (next) {
+        balanced.push(next);
+        addedInRound = true;
+        if (balanced.length >= limit) break;
+      }
+    }
+    if (!addedInRound) break;
+  }
+
+  return balanced;
+}
+
 export interface HighlightSegment {
   text: string;
   highlighted: boolean;
