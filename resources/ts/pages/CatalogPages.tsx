@@ -1,3 +1,4 @@
+import { searchProducts } from '../utils/searchProducts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PackageSearch, RotateCcw, Search } from 'lucide-react';
@@ -13,7 +14,6 @@ import {
   getEffectiveVariantPrice,
   getFilterScrollOffset,
   getProductBestDiscount,
-  getProductVariants,
   productBelongsToCategory,
 } from '../utils/format';
 import { QuyCach, SanPham } from '../types';
@@ -24,7 +24,6 @@ export const SearchPage: React.FC = () => {
   const { db } = useStore();
   const filterBarRef = useRef<HTMLDivElement | null>(null);
   const rawQuery = (searchParams.get('q') ?? '').trim();
-  const q = rawQuery.toLowerCase();
 
   const catFilter = searchParams.get('danh_muc') || 'ALL';
   const brandFilters = useMemo(() => {
@@ -89,33 +88,7 @@ export const SearchPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
 
-  const baseResults = useMemo(() => {
-    const visibleEntries: { product: SanPham; variant: QuyCach }[] = [];
-    for (const p of db.san_pham) {
-      if (p.hien_thi !== 1) continue;
-      for (const v of getProductVariants(db, p.ma_san_pham, true)) {
-        if (
-          !q ||
-          [
-            p.ten_san_pham,
-            p.slug,
-            p.thuong_hieu ?? '',
-            p.mo_ta ?? '',
-            p.thanh_phan ?? '',
-            p.cach_dung ?? '',
-            v.sku,
-            v.ten_quy_cach,
-          ]
-            .join(' ')
-            .toLowerCase()
-            .includes(q)
-        ) {
-          visibleEntries.push({ product: p, variant: v });
-        }
-      }
-    }
-    return visibleEntries;
-  }, [db, q]);
+  const baseResults = useMemo(() => searchProducts(db, rawQuery), [db, rawQuery]);
 
   const results = useMemo(() => {
     const [priceMin, priceMax] = parsePriceRange(priceFilter);

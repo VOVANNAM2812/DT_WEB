@@ -32,7 +32,7 @@ class DatabaseSchemaMySqlTest extends TestCase
     {
         $this->assertFalse(Schema::hasTable('san_pham_khuyen_mai'));
         $this->assertTrue(Schema::hasTable('quy_cach_khuyen_mai'));
-        $this->assertCount(15, Schema::getTableListing(DB::getDatabaseName(), false));
+        $this->assertCount(18, Schema::getTableListing(DB::getDatabaseName(), false));
         $this->assertDatabaseCount('danh_muc', 2);
         $this->assertDatabaseCount('san_pham', 9);
         $this->assertDatabaseCount('quy_cach', 12);
@@ -321,7 +321,7 @@ class DatabaseSchemaMySqlTest extends TestCase
 
     public function test_rollback_and_existing_schema_guard_preserve_old_data(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 3, '--force' => true])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--force' => true])->assertSuccessful();
         $this->assertSame(['migrations'], Schema::getTableListing(DB::getDatabaseName(), false));
         Schema::create('anh_san_pham', fn ($table) => $table->string('marker'));
         DB::table('anh_san_pham')->insert(['marker' => 'giu-nguyen']);

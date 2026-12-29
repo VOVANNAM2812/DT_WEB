@@ -48,8 +48,8 @@ class StoreController extends Controller
                 'logout_customer' => $this->logout($r, 'customer_id'),
                 'otp_request' => $this->requestOtp($r),
                 'otp_verify' => $this->verifyOtp($r),
-                'checkout' => ['order' => $this->orders->checkout(app(DatHangRequest::class))],
-                'lookup' => ['order' => $this->orders->lookup(app(TraCuuDonHangRequest::class))],
+                'checkout' => ['order' => $this->orders->checkout(app(DatHangRequest::class))->thongTin()],
+                'lookup' => ['order' => $this->orders->lookup(app(TraCuuDonHangRequest::class))->thongTin()],
                 'profile' => $this->profile($r),
                 'review' => $this->review($r),
                 'review_delete' => $this->deleteReview($r),
@@ -106,7 +106,7 @@ class StoreController extends Controller
         if ($key === 'admin_id') {
             AdminSession::end($r);
         } else {
-            $r->session()->forget(['store.'.$key, 'store.otp_token']);
+            $r->session()->forget(['gio_hang', 'store.'.$key, 'store.otp_token']);
             $r->session()->regenerate(true);
         }
 
@@ -167,6 +167,9 @@ class StoreController extends Controller
         });
         if (! $customerId) {
             throw ValidationException::withMessages(['code' => 'Mã không đúng, đã dùng, hết hạn hoặc vượt số lần thử.']);
+        }
+        if ($r->session()->has('store.customer_id') && (int) $r->session()->get('store.customer_id') !== (int) $customerId) {
+            $r->session()->forget('gio_hang');
         }
         $r->session()->forget('store.otp_token');
         $r->session()->regenerate(true);

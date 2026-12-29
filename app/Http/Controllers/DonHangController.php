@@ -35,7 +35,7 @@ class DonHangController extends Controller
             'trang_thai' => ['nullable', Rule::enum(TrangThaiDonHang::class)],
             'per_page' => 'integer|min:1|max:100', 'page' => 'integer|min:1',
         ]);
-        $query = DonHang::trongKhoang($filters)->with('chiTiet');
+        $query = DonHang::trongKhoang($filters)->with(['chiTiet', 'vouchers']);
         if (isset($filters['trang_thai'])) {
             $query->where('trang_thai', $filters['trang_thai']);
         }

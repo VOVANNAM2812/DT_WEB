@@ -29,7 +29,7 @@ class SanPhamController extends Controller
         $variants = fn (Builder $items) => $this->publicVariants($items, $filters);
         $query = SanPham::query()->where('hien_thi', true)->whereHas('quyCachs', $variants);
         if (isset($filters['tu_khoa'])) {
-            $query->whereLike('ten_san_pham', '%'.$filters['tu_khoa'].'%');
+            $query->whereRaw('LOCATE(?, ten_san_pham) > 0', [$filters['tu_khoa']]);
         }
         if (isset($filters['ma_danh_muc'])) {
             $category = $filters['ma_danh_muc'];
@@ -109,7 +109,7 @@ class SanPhamController extends Controller
         $items->where('hien_thi', true);
         foreach (['gia_tu' => '>=', 'gia_den' => '<='] as $filter => $operator) {
             if (isset($filters[$filter])) {
-                $items->where('gia_ban', $operator, $filters[$filter]);
+                $items->where(VariantPricing::priceQuery(), $operator, $filters[$filter]);
             }
         }
 
