@@ -1,4 +1,3 @@
-import { ProductSearch } from './ProductSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -568,8 +567,6 @@ export const CustomerLayout: React.FC = () => {
             onSubmitSearch={submitSearch}
             variant="desktop"
           />
-          {/* Desktop Search Form */}
-          <ProductSearch query={query} setQuery={setQuery} onSearch={handleSearch} />
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -629,7 +626,6 @@ export const CustomerLayout: React.FC = () => {
               autoFocus
               variant="mobile"
             />
-            <ProductSearch mobile query={query} setQuery={setQuery} onSearch={handleSearch} />
           </div>
         )}
       </header>

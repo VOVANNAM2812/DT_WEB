@@ -1,4 +1,3 @@
-import { searchProducts } from '../utils/searchProducts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PackageSearch, RotateCcw, Search } from 'lucide-react';
@@ -97,7 +96,6 @@ export const SearchPage: React.FC = () => {
       })),
     [db, rawQuery]
   );
-  const baseResults = useMemo(() => searchProducts(db, rawQuery), [db, rawQuery]);
 
   const results = useMemo(() => {
     const [priceMin, priceMax] = parsePriceRange(priceFilter);
