@@ -16,6 +16,7 @@ import {
   getProductBestDiscount,
   productBelongsToCategory,
 } from '../utils/format';
+import { searchCatalogVariants } from '../utils/search';
 import { QuyCach, SanPham } from '../types';
 
 export const SearchPage: React.FC = () => {
@@ -88,6 +89,14 @@ export const SearchPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
 
+  const baseResults = useMemo(
+    () =>
+      searchCatalogVariants(db, rawQuery).map(({ product, variant }) => ({
+        product,
+        variant,
+      })),
+    [db, rawQuery]
+  );
   const baseResults = useMemo(() => searchProducts(db, rawQuery), [db, rawQuery]);
 
   const results = useMemo(() => {

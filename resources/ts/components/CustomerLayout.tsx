@@ -33,6 +33,7 @@ import {
   serializePriceRange,
 } from './PriceRangeSlider';
 import { getProductVariants, productBelongsToCategory, resolveAssetUrl } from '../utils/format';
+import { SearchBarWithSuggestions } from './SearchBarWithSuggestions';
 
 const SEARCH_STORAGE_KEY = 'dt_search_query';
 
@@ -149,9 +150,7 @@ export const CustomerLayout: React.FC = () => {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
+  const submitSearch = (trimmed: string) => {
     setQuery(trimmed);
     setMobileSearchOpen(false);
     try {
@@ -561,6 +560,14 @@ export const CustomerLayout: React.FC = () => {
             </span>
           </Link>
 
+          {/* Desktop Search Form with Live Suggestions */}
+          <SearchBarWithSuggestions
+            db={db}
+            query={query}
+            onQueryChange={setQuery}
+            onSubmitSearch={submitSearch}
+            variant="desktop"
+          />
           {/* Desktop Search Form */}
           <ProductSearch query={query} setQuery={setQuery} onSearch={handleSearch} />
 
@@ -608,9 +615,20 @@ export const CustomerLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Expandable Search Bar */}
+        {/* Mobile Expandable Search Bar with Live Suggestions */}
         {mobileSearchOpen && (
           <div className="md:hidden border-t border-stone-200 bg-white px-3.5 py-2.5">
+            <SearchBarWithSuggestions
+              db={db}
+              query={query}
+              onQueryChange={setQuery}
+              onSubmitSearch={submitSearch}
+              onAfterNavigate={() => setMobileSearchOpen(false)}
+              placeholder="Bạn muốn tìm sản phẩm gì?"
+              submitLabel="Tìm"
+              autoFocus
+              variant="mobile"
+            />
             <ProductSearch mobile query={query} setQuery={setQuery} onSearch={handleSearch} />
           </div>
         )}
