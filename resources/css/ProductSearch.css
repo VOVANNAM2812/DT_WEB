@@ -1,0 +1,40 @@
+.suggest-panel {
+  position: absolute;
+  inset: calc(100% + 7px) -1px auto;
+  z-index: 60;
+  background: white;
+  border: 1px solid #dee7e0;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #0e36251f;
+  overflow: hidden;
+  color: #1c3026;
+  font-size: 14px;
+  text-align: left;
+}
+.suggest-heading { padding: 12px 14px 8px; font-weight: 600; color: #57675d; font-size: 13px; }
+.suggest-list { max-height: min(390px, 46dvh); overflow-y: auto; overscroll-behavior: contain; }
+.suggest-list a {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-top: 1px solid #f0f3f1;
+  color: inherit;
+}
+.suggest-list a:hover, .suggest-list a[aria-selected=true], .suggest-all:hover { background: #eef8f2; }
+.suggest-list img { width: 48px; height: 48px; object-fit: contain; border-radius: 7px; }
+.suggest-list strong, .suggest-list small { display: block; overflow-wrap: anywhere; line-height: 1.35; }
+.suggest-list small, .suggest-list del { margin-top: 4px; font-size: 12px; font-weight: 400; color: #607067; }
+.suggest-price { color: #006537; font-weight: 700; white-space: nowrap; text-align: right; }
+.suggest-price del { display: block; }
+.suggest-all {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; padding: 12px; border-top: 1px solid #e2ebe5; color: #006537; font-weight: 600;
+}
+@media (max-width: 540px) {
+  .suggest-list a { grid-template-columns: 42px minmax(0, 1fr); gap: 3px 10px; padding: 9px 12px; }
+  .suggest-list img { grid-row: span 2; width: 42px; height: 42px; }
+  .suggest-price { text-align: left; font-size: 13px; white-space: normal; }
+  .suggest-price del { display: inline; margin-left: 6px; }
+}

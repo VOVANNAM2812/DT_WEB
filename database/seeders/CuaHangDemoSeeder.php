@@ -113,7 +113,13 @@ class CuaHangDemoSeeder extends Seeder
             ['DT-YDT70HQ' => 1, 'CYH2' => 1],
             ['DT-RH100' => 2, 'DT-YK70C' => 1],
         ];
+        // The six-state SQL schema records the return at delivery failure.
+        $ddl = DB::selectOne('SHOW CREATE TABLE don_hang')->{'Create Table'};
+        $separateReturn = str_contains($ddl, "'da_hoan_hang'");
         foreach (self::STATES as $index => $status) {
+            if (! $separateReturn && $status === 'da_hoan_hang') {
+                continue;
+            }
             foreach ($baskets as $j => $cart) {
                 $number = $index * 3 + $j + 1;
                 $code = sprintf('DTDEMO%03d', $number);
@@ -127,7 +133,7 @@ class CuaHangDemoSeeder extends Seeder
                 }
                 $placed = $now->copy()->subDays($number)->subMinutes($number);
                 $failed = in_array($status, ['giao_that_bai', 'da_hoan_hang'], true);
-                $restored = $status === 'da_hoan_hang' || ($status === 'da_huy' && $j !== 0);
+                $restored = (! $separateReturn && $failed) || $status === 'da_hoan_hang' || ($status === 'da_huy' && $j !== 0);
                 $subtotal = 0;
                 $lines = [];
                 foreach ($cart as $sku => $qty) {

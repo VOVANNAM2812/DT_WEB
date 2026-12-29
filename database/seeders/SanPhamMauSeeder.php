@@ -57,6 +57,12 @@ class SanPhamMauSeeder extends Seeder
                     $product['ma_danh_muc'] = $categories[$category];
                     $id = DB::table('san_pham')->insertGetId($product, 'ma_san_pham');
                     $added['san_pham']++;
+                } else {
+                    foreach (['thanh_phan', 'cach_dung'] as $field) {
+                        DB::table('san_pham')->where('ma_san_pham', $id)
+                            ->where(fn ($query) => $query->whereNull($field)->orWhere($field, ''))
+                            ->update([$field => $product[$field]]);
+                    }
                 }
 
                 foreach ($variants as $variant) {

@@ -5,6 +5,7 @@ import {
   ChiTietDonHang,
   DatabaseSchema,
   DonHang,
+  DonHangVoucher,
   KhuyenMai,
   QuyCach,
   SanPham,
@@ -353,8 +354,43 @@ export function getOrderSubtotal(db: DatabaseSchema, maDonHang: number): number 
   );
 }
 
+export function getVoucherLabel(voucher: DonHangVoucher): string {
+  const group = voucher.nhom_voucher === 'van_chuyen' ? 'vận chuyển' : 'tiền hàng';
+  return `Voucher ${group} (${voucher.ma_ap_dung_luc_dat})`;
+}
+
+// Doanh thu không gồm phí giao hàng nên chỉ trừ voucher tiền hàng.
+function getOrderGoodsDiscount(order: DonHang): number {
+  return (order.vouchers ?? [])
+    .filter((voucher) => voucher.nhom_voucher === 'tien_hang')
+    .reduce((sum, voucher) => sum + Number(voucher.so_tien_giam), 0);
+}
+
+export function getOrderRevenue(db: DatabaseSchema, order: DonHang): number {
+  return getOrderSubtotal(db, order.ma_don_hang) - getOrderGoodsDiscount(order);
+}
+
+// Chia voucher tiền hàng theo tỷ lệ từng dòng. Dòng cuối nhận phần lẻ để tổng luôn khớp doanh thu đơn.
+export function getOrderItemRevenues(
+  db: DatabaseSchema,
+  order: DonHang
+): { item: ChiTietDonHang; revenue: number }[] {
+  const items = getOrderItems(db, order.ma_don_hang);
+  const subtotal = getOrderSubtotal(db, order.ma_don_hang);
+  const discount = getOrderGoodsDiscount(order);
+  let remaining = discount;
+  return items.map((item, index) => {
+    const gross = item.don_gia_luc_dat * item.so_luong;
+    const share =
+      index === items.length - 1 ? remaining : subtotal > 0 ? Math.floor((discount * gross) / subtotal) : 0;
+    remaining -= share;
+    return { item, revenue: gross - share };
+  });
+}
+
 export function getOrderTotal(db: DatabaseSchema, order: DonHang): number {
-  return getOrderSubtotal(db, order.ma_don_hang) + order.phi_giao_hang;
+  const discount = order.vouchers?.reduce((sum, item) => sum + Number(item.so_tien_giam), 0) ?? 0;
+  return getOrderSubtotal(db, order.ma_don_hang) + order.phi_giao_hang - discount;
 }
 
 export function getProductRating(db: DatabaseSchema, maSanPham: number): { avg: number; count: number } {
