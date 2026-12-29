@@ -195,6 +195,8 @@ export const LoginPage: React.FC = () => {
                 inputMode="numeric"
                 autoComplete="tel"
                 disabled={isPhoneLocked}
+                readOnly={isPhoneLocked}
+                aria-readonly={isPhoneLocked}
                 value={phone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 onKeyDown={(e) => {
