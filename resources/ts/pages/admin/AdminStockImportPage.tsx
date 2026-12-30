@@ -90,6 +90,22 @@ function isPositiveInteger(value: number): boolean {
   return Number.isInteger(value) && value >= 1;
 }
 
+function parseExcelPositiveInt(cell: string | number | null | undefined): number {
+  if (typeof cell === 'number') {
+    return Number.isSafeInteger(cell) && cell >= 1 ? cell : 0;
+  }
+  const trimmed = String(cell ?? '')
+    .trim()
+    .replace(/\s*(đ|₫|vnđ|vnd)$/i, '')
+    .trim();
+  if (!trimmed) return 0;
+  if (!/^\d+$/.test(trimmed) && !/^\d{1,3}([.,\s]\d{3})+$/.test(trimmed)) {
+    return 0;
+  }
+  const parsed = Number.parseInt(trimmed.replace(/[.,\s]/g, ''), 10);
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 0;
+}
+
 function normalizeHeaderKey(key: string): string {
   return key
     .normalize('NFD')
@@ -117,6 +133,16 @@ const QTY_HEADER_KEYS = new Set([
   'sl',
   'qty',
   'quantity',
+]);
+
+const PRICE_HEADER_KEYS = new Set([
+  'don_gia_nhap',
+  'gia_nhap',
+  'don_gia',
+  'gia',
+  'price',
+  'unit_price',
+  'import_price',
 ]);
 
 export const AdminStockImportPage: React.FC<{ mode?: WarehouseMode }> = ({ mode = 'overview' }) => {
@@ -316,11 +342,12 @@ export const AdminStockImportPage: React.FC<{ mode?: WarehouseMode }> = ({ mode 
     const sampleRows = db.quy_cach.slice(0, 8).map((qc, idx) => ({
       ma_quy_cach: qc.ma_quy_cach,
       so_luong_nhap: (idx + 1) * 5,
+      don_gia_nhap: Math.max(1000, Math.round((qc.gia_ban * 0.7) / 1000) * 1000),
     }));
     const ws = XLSX.utils.json_to_sheet(sampleRows, {
-      header: ['ma_quy_cach', 'so_luong_nhap'],
+      header: ['ma_quy_cach', 'so_luong_nhap', 'don_gia_nhap'],
     });
-    ws['!cols'] = [{ wch: 16 }, { wch: 16 }];
+    ws['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 18 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'NhapKho');
     XLSX.writeFile(wb, 'mau-nhap-kho.xlsx');
@@ -359,30 +386,39 @@ export const AdminStockImportPage: React.FC<{ mode?: WarehouseMode }> = ({ mode 
       const firstRow = matrix[0].map((cell) => normalizeHeaderKey(String(cell ?? '')));
       let codeCol = firstRow.findIndex((k) => CODE_HEADER_KEYS.has(k));
       let qtyCol = firstRow.findIndex((k) => QTY_HEADER_KEYS.has(k));
+      let priceCol = firstRow.findIndex((k) => PRICE_HEADER_KEYS.has(k));
+      const hasRecognizedHeader = codeCol !== -1 || qtyCol !== -1 || priceCol !== -1;
       let startRow = 1;
 
-      if (codeCol === -1 || qtyCol === -1) {
+      if (hasRecognizedHeader) {
+        if (codeCol === -1) {
+          setError('File Excel thiếu cột mã quy cách (ma_quy_cach hoặc SKU) nên không thể xác định sản phẩm.');
+          return;
+        }
+      } else {
         const firstRowHasHeader =
           firstRow.some((k) => /[a-z]/.test(k)) &&
           !db.quy_cach.some(
             (qc) => qc.sku.toLowerCase() === String(matrix[0][0] ?? '').trim().toLowerCase()
           );
         codeCol = 0;
-        qtyCol = 1;
+        qtyCol = firstRow.length >= 2 ? 1 : -1;
+        priceCol = firstRow.length >= 3 ? 2 : -1;
         startRow = firstRowHasHeader ? 1 : 0;
       }
 
       const variantById = new Map(db.quy_cach.map((q) => [q.ma_quy_cach, q]));
       const variantBySku = new Map(db.quy_cach.map((q) => [q.sku.trim().toLowerCase(), q]));
 
-      const importedMap = new Map<number, number>();
+      const importedMap = new Map<number, { qty: number; price?: number }>();
       const skippedWarnings: string[] = [];
 
       for (let i = startRow; i < matrix.length; i++) {
         const row = matrix[i];
         const rawCode = String(row?.[codeCol] ?? '').trim();
-        const rawQty = String(row?.[qtyCol] ?? '').trim();
-        if (!rawCode && !rawQty) continue;
+        const rawQty = qtyCol !== -1 ? String(row?.[qtyCol] ?? '').trim() : '';
+        const rawPrice = priceCol !== -1 ? String(row?.[priceCol] ?? '').trim() : '';
+        if (!rawCode && !rawQty && !rawPrice) continue;
 
         const rowNum = i + 1;
         const parsedId = Number(rawCode);
@@ -395,32 +431,56 @@ export const AdminStockImportPage: React.FC<{ mode?: WarehouseMode }> = ({ mode 
           continue;
         }
 
-        const qty = parsePositiveIntInput(rawQty);
-        if (!isPositiveInteger(qty)) {
-          skippedWarnings.push(`Dòng ${rowNum}: số lượng nhập "${rawQty}" không hợp lệ (phải ≥ 1).`);
-          continue;
+        let qty = 0;
+        if (rawQty !== '') {
+          const parsedQty = parseExcelPositiveInt(row?.[qtyCol]);
+          if (!isPositiveInteger(parsedQty) || parsedQty > 100000) {
+            skippedWarnings.push(
+              `Dòng ${rowNum}: số lượng nhập "${rawQty}" không hợp lệ (phải là số nguyên từ 1 đến 100.000).`
+            );
+            continue;
+          }
+          qty = parsedQty;
         }
 
-        importedMap.set(
-          matchedVariant.ma_quy_cach,
-          (importedMap.get(matchedVariant.ma_quy_cach) ?? 0) + qty
-        );
+        let price: number | undefined;
+        if (rawPrice !== '') {
+          const parsedPrice = parseExcelPositiveInt(row?.[priceCol]);
+          if (!isPositiveInteger(parsedPrice) || parsedPrice > 1000000000) {
+            skippedWarnings.push(
+              `Dòng ${rowNum}: đơn giá nhập "${rawPrice}" không hợp lệ (phải là số nguyên từ 1 đến 1.000.000.000).`
+            );
+            continue;
+          }
+          price = parsedPrice;
+        }
+
+        const existing = importedMap.get(matchedVariant.ma_quy_cach);
+        importedMap.set(matchedVariant.ma_quy_cach, {
+          qty: (existing?.qty ?? 0) + qty,
+          price: price ?? existing?.price,
+        });
       }
 
       if (importedMap.size === 0) {
         setError(
           skippedWarnings.length > 0
             ? `Không có dòng hợp lệ nào trong file Excel. ${skippedWarnings.slice(0, 3).join(' ')}`
-            : 'File Excel không chứa dữ liệu hợp lệ (cần 2 cột: ma_quy_cach và so_luong_nhap).'
+            : 'File Excel không chứa dữ liệu hợp lệ (cần các cột: ma_quy_cach, so_luong_nhap và don_gia_nhap).'
         );
         return;
       }
 
       setLines((prev) => {
         const merged = new Map(prev.map((l) => [l.ma_quy_cach, l]));
-        importedMap.forEach((qty, id) => {
+        importedMap.forEach(({ qty, price }, id) => {
           const current = merged.get(id);
-          merged.set(id, { ...current, ma_quy_cach: id, so_luong_nhap: (current?.so_luong_nhap ?? 0) + qty });
+          merged.set(id, {
+            ...current,
+            ma_quy_cach: id,
+            so_luong_nhap: (current?.so_luong_nhap ?? 0) + qty,
+            don_gia_nhap: price ?? current?.don_gia_nhap,
+          });
         });
         return Array.from(merged.values());
       });
