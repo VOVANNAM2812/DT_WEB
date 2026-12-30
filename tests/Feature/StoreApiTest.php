@@ -196,6 +196,30 @@ class StoreApiTest extends StoreTestCase
         $this->assertDatabaseHas('khach_hang', ['so_dien_thoai' => $phone, 'ho_ten' => 'Khách thử OTP']);
     }
 
+    public function test_otp_transient_503_does_not_lock_phone_or_consume_verify_attempts(): void
+    {
+        Http::preventStrayRequests();
+        config(['services.otp.url' => 'https://otp.invalid/sign-in']);
+        Http::fake([
+            'https://otp.invalid/sign-in/create-otp' => Http::sequence()
+                ->push(['message' => 'Chưa gửi được OTP qua Zalo. Vui lòng thử lại sau.'], 503)
+                ->push(['success' => true], 200),
+            'https://otp.invalid/sign-in' => Http::sequence()
+                ->push(['message' => 'Dịch vụ tạm gián đoạn.'], 503)
+                ->push(['success' => true], 200),
+        ]);
+
+        $phone = '0901111444';
+        $this->action('otp_request', ['phone' => $phone])->assertStatus(503);
+        // Phone must not be locked by per-phone cooldown when provider failed to send
+        $this->action('otp_request', ['phone' => $phone])->assertOk();
+
+        $this->action('otp_verify', ['phone' => $phone, 'code' => '123456'])->assertStatus(503);
+        $this->assertDatabaseHas('xac_thuc_otp', ['so_dien_thoai' => $phone, 'so_lan_thu' => 0]);
+
+        $this->action('otp_verify', ['phone' => $phone, 'code' => '123456'])->assertOk();
+    }
+
     public function test_stock_update_requires_expected_stock_and_rejects_stale_writes(): void
     {
         $this->login();
