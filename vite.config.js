@@ -74,6 +74,13 @@ function lucideDirectImports() {
     };
 }
 
+function loadedByEntry(id, getModuleInfo, seen = new Set()) {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const info = getModuleInfo(id);
+    return info.isEntry || info.importers.some((parent) => loadedByEntry(parent, getModuleInfo, seen));
+}
+
 export default defineConfig({
     build: {
         sourcemap: false,
@@ -81,8 +88,11 @@ export default defineConfig({
         rollupOptions: {
             maxParallelFileOps: 2,
             output: {
-                manualChunks: {
-                    xlsx: ['xlsx'],
+                onlyExplicitManualChunks: true,
+                manualChunks(id, { getModuleInfo }) {
+                    if (id.includes('/node_modules/xlsx/')) return 'xlsx';
+                    // One shared chunk for lazy pages: the VPS answers 502 to bursts of small files.
+                    if (/\/lucide-react\/dist\/|\/resources\/ts\/components\/(?!AdminLayout)/.test(id) && !loadedByEntry(id, getModuleInfo)) return 'shared';
                 },
             },
         },
