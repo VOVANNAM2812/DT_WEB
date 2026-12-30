@@ -1,0 +1,45 @@
+.delivery-editor { display: grid; gap: 16px; min-width: 0; color: #101c35; font-size: 15px; }
+.delivery-editor label, .delivery-row, .delivery-actions, .delivery-editor button {
+  display: flex; align-items: center; gap: 10px;
+}
+.delivery-editor label { justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; font-weight: 600; margin-bottom: 7px; }
+.delivery-editor b, .delivery-preview [role=alert] { color: #d53131; }
+.delivery-editor small { color: #607597; font-size: 13px; font-weight: 400; }
+.delivery-editor input, .delivery-editor button {
+  border: 1px solid #cad6eb; background: white; border-radius: 9px; padding: 0 14px;
+  min-height: 48px; color: inherit; font: inherit;
+}
+.delivery-editor input { width: 100%; min-width: 0; }
+.delivery-editor input::placeholder { color: #687995; }
+.delivery-editor input:focus, .delivery-editor button:focus-visible {
+  outline: none; border-color: #2860fc; box-shadow: 0 0 0 3px #e0e8ff;
+}
+.delivery-editor button { font-weight: 600; cursor: pointer; white-space: nowrap; justify-content: center; padding: 0 18px; }
+.delivery-editor button:hover { border-color: #2860fc; background: #f4f8ff; }
+.delivery-preview { background: #eff6ff; padding: 14px 16px; border: 1px dashed #9dc3ff; border-radius: 10px; overflow-wrap: anywhere; }
+.delivery-preview strong { display: block; text-transform: uppercase; font-size: 13px; color: #235df5; margin-bottom: 6px; }
+.delivery-preview em { color: #627591; }
+.delivery-actions { flex-wrap: wrap; }
+.delivery-editor .delivery-confirm { background: #2860ee; color: white; border-color: #2860ee; }
+.delivery-editor .delivery-confirm:hover { background: #164bd3; }
+@media (max-width: 560px) {
+  .delivery-editor label { align-items: flex-start; flex-direction: column; }
+  .delivery-editor input { font-size: 16px; padding: 0 10px; }
+  .delivery-editor button { font-size: 14px; padding: 0 10px; gap: 6px; }
+  .delivery-actions button { flex: 1; }
+}
+
+.delivery-row { position: relative; }
+.delivery-options {
+  position: absolute; z-index: 20; inset: calc(100% + 4px) 0 auto;
+  box-sizing: border-box; max-height: min(250px, 36vh); overflow-y: auto;
+  background: #fff; border: 1px solid #cad6eb; border-radius: 9px;
+  box-shadow: 0 6px 16px rgb(20 42 80 / 10%);
+}
+.delivery-options [role="option"] {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 48px; padding: 9px 14px; cursor: pointer;
+}
+.delivery-options [role="option"]:hover,
+.delivery-options [aria-selected="true"] { background: #eff6ff; }
+.delivery-options small { white-space: nowrap; font-family: monospace; }

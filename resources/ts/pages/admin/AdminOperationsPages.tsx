@@ -38,6 +38,7 @@ import {
   getOrderItems,
   getOrderSubtotal,
   getOrderTotal,
+  getVoucherLabel,
   getVariantPrimaryImage,
   handleImageError,
   ORDER_STATUS_META,
@@ -442,6 +443,12 @@ export const AdminOrderConfirmPage: React.FC = () => {
                         <span>Phí giao hàng</span>
                         <strong className="text-stone-800">{formatVND(o.phi_giao_hang)}</strong>
                       </div>
+                      {o.vouchers?.map((v) => (
+                        <div key={v.ma_voucher} className="flex justify-between gap-3 text-emerald-700">
+                          <span>{getVoucherLabel(v)}</span>
+                          <strong className="whitespace-nowrap">−{formatVND(v.so_tien_giam)}</strong>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -1122,6 +1129,12 @@ export const AdminOrderDetailPage: React.FC = () => {
                 <span style={{ color: 'var(--text-muted)' }}>Phí vận chuyển</span>
                 <strong>{formatVND(order.phi_giao_hang)}</strong>
               </div>
+              {order.vouchers?.map((v) => (
+                <div key={v.ma_voucher} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#047857' }}>
+                  <span>{getVoucherLabel(v)}</span>
+                  <strong style={{ whiteSpace: 'nowrap' }}>−{formatVND(v.so_tien_giam)}</strong>
+                </div>
+              ))}
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.08rem', paddingTop: 6, borderTop: '1px solid var(--border)' }}>
                 <strong>Tổng cộng</strong>
                 <strong style={{ color: '#006837' }}>{formatVND(getOrderTotal(db, order))}</strong>

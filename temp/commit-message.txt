@@ -1,6 +1,0 @@
-fix(auth): sửa lỗi xử lý phản hồi OTP và tinh gọn giao diện đăng nhập khách hàng
-
-- Cập nhật CompanyOtp chấp nhận phản hồi 2xx không có trường success, xử lý mã 401 khi sai OTP và chuyển tiếp thông báo 503/429 từ dịch vụ OTP
-- Hiển thị thông báo lỗi thực tế từ máy chủ đối với phản hồi 503 trong api.ts
-- Tinh gọn giao diện đăng nhập khách hàng về một màn hình duy nhất gồm ô số điện thoại kèm nút Nhận mã (đếm ngược gửi lại 60s), một ô nhập mã OTP 6 chữ số và nút Đăng nhập
-- Bổ sung CompanyOtpTest kiểm thử các định dạng phản hồi của dịch vụ OTP

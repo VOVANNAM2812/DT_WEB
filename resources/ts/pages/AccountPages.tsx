@@ -29,6 +29,7 @@ import {
   getOrderItems,
   getOrderSubtotal,
   getOrderTotal,
+  getVoucherLabel,
   getProductPrimaryImage,
   getVariantPrimaryImage,
   handleImageError,
@@ -584,6 +585,12 @@ export const CustomerOrderDetailPage: React.FC = () => {
             {order.phi_giao_hang === 0 ? 'Miễn phí' : formatVND(order.phi_giao_hang)}
           </span>
         </div>
+        {order.vouchers?.map((v) => (
+          <div key={v.ma_voucher} className="flex justify-between gap-3 text-emerald-700">
+            <span>{getVoucherLabel(v)}</span>
+            <span className="whitespace-nowrap font-semibold">−{formatVND(v.so_tien_giam)}</span>
+          </div>
+        ))}
         <div className="flex justify-between border-t border-stone-200 pt-2.5 text-base font-extrabold">
           <span className="text-stone-900">Tổng cộng</span>
           <strong className="text-red-700">{formatVND(total)}</strong>

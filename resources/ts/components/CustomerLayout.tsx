@@ -32,6 +32,7 @@ import {
   serializePriceRange,
 } from './PriceRangeSlider';
 import { getProductVariants, productBelongsToCategory, resolveAssetUrl } from '../utils/format';
+import { SearchBarWithSuggestions } from './SearchBarWithSuggestions';
 
 const SEARCH_STORAGE_KEY = 'dt_search_query';
 
@@ -148,9 +149,7 @@ export const CustomerLayout: React.FC = () => {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
+  const submitSearch = (trimmed: string) => {
     setQuery(trimmed);
     setMobileSearchOpen(false);
     try {
@@ -437,7 +436,7 @@ export const CustomerLayout: React.FC = () => {
       </div>
 
       {/* Mua theo nhu cầu */}
-      <div className="p-4 flex flex-col gap-2.5">
+      {/* <div className="p-4 flex flex-col gap-2.5">
         <span className="px-1 text-xs font-extrabold uppercase tracking-wider text-stone-600">
           Mua theo nhu cầu
         </span>
@@ -469,7 +468,7 @@ export const CustomerLayout: React.FC = () => {
             Ít đường &amp; ăn kiêng
           </Link>
         </div>
-      </div>
+      </div> */}
 
       {/* Thông tin & Hỗ trợ */}
       <div className="p-4 flex flex-col gap-2">
@@ -560,37 +559,14 @@ export const CustomerLayout: React.FC = () => {
             </span>
           </Link>
 
-          {/* Desktop Search Form */}
-          <form
-            onSubmit={handleSearch}
-            className="hidden md:flex flex-1 max-w-xl items-center rounded-xl border border-stone-200 bg-stone-50/90 pl-3.5 pr-1 py-1 transition-all focus-within:border-brand-600 focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-100"
-          >
-            <Search size={16} className="text-stone-400 shrink-0 mr-2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm yến sào DTNest, KhaNest, rong nho Okinawa..."
-              aria-label="Tìm kiếm sản phẩm"
-              className="w-full bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Xóa từ khóa"
-                className="p-1 text-stone-400 hover:text-stone-700"
-              >
-                <X size={15} />
-              </button>
-            )}
-            <button
-              type="submit"
-              className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition-colors shrink-0"
-            >
-              Tìm kiếm
-            </button>
-          </form>
+          {/* Desktop Search Form with Live Suggestions */}
+          <SearchBarWithSuggestions
+            db={db}
+            query={query}
+            onQueryChange={setQuery}
+            onSubmitSearch={submitSearch}
+            variant="desktop"
+          />
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -636,30 +612,20 @@ export const CustomerLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Expandable Search Bar */}
+        {/* Mobile Expandable Search Bar with Live Suggestions */}
         {mobileSearchOpen && (
           <div className="md:hidden border-t border-stone-200 bg-white px-3.5 py-2.5">
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center rounded-xl border border-brand-600 bg-stone-50 pl-3 pr-1 py-1"
-            >
-              <Search size={16} className="text-stone-400 shrink-0 mr-2" />
-              <input
-                type="text"
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Bạn muốn tìm sản phẩm gì?"
-                aria-label="Tìm kiếm sản phẩm"
-                className="w-full bg-transparent text-sm text-stone-900 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="ml-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white"
-              >
-                Tìm
-              </button>
-            </form>
+            <SearchBarWithSuggestions
+              db={db}
+              query={query}
+              onQueryChange={setQuery}
+              onSubmitSearch={submitSearch}
+              onAfterNavigate={() => setMobileSearchOpen(false)}
+              placeholder="Bạn muốn tìm sản phẩm gì?"
+              submitLabel="Tìm"
+              autoFocus
+              variant="mobile"
+            />
           </div>
         )}
       </header>
