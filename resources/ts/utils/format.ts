@@ -85,7 +85,9 @@ export const ORDER_STATUS_META: Record<
   da_huy: { label: 'Đã hủy', bg: '#fee2e2', color: '#991b1b' },
 };
 
-export const DEFAULT_PRODUCT_IMAGE = '/images/products/dt-ydp70hq/dtnest-duong-phen-hop.webp';
+export const DEFAULT_PRODUCT_IMAGE = '/images/logo/logo-192.webp';
+export const TRANSPARENT_IMAGE_DATA_URI =
+  'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221%22 height=%221%22/%3E';
 
 export function resolveAssetUrl(path: string): string {
   if (!path) return '';
@@ -148,7 +150,8 @@ export function handleImageError(e: React.SyntheticEvent<HTMLImageElement>): voi
   const img = e.currentTarget;
   if (img.dataset.fallbackApplied === '1') return;
   img.dataset.fallbackApplied = '1';
-  img.src = resolveAssetUrl(DEFAULT_PRODUCT_IMAGE);
+  img.dataset.imgState = 'error';
+  img.src = TRANSPARENT_IMAGE_DATA_URI;
 }
 
 export function getProductVariants(

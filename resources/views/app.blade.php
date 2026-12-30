@@ -10,6 +10,7 @@
     <link rel="icon" type="image/webp" href="{{ asset('images/logo/logo-64.webp') }}" />
     <link rel="alternate icon" type="image/png" href="{{ asset('images/logo/logo.png') }}" />
     <link rel="preload" as="image" type="image/webp" href="{{ asset('images/logo/logo-128.webp') }}" />
+    <link rel="preload" as="image" type="image/webp" href="{{ asset('images/logo/logo-192.webp') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

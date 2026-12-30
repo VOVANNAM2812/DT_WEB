@@ -1,10 +1,11 @@
-import { resolveAssetUrl } from './format';
+import { resolveAssetUrl, TRANSPARENT_IMAGE_DATA_URI } from './format';
 
 const LOGO_ASSET_PATH = '/images/logo/logo-192.webp';
 let initialized = false;
 
 function shouldSkipImage(img: HTMLImageElement): boolean {
   if (img.dataset.noLogoPlaceholder === '1') return true;
+  if (img.dataset.fallbackApplied === '1') return false;
   const rawSrc = (img.getAttribute('src') || img.currentSrc || '').trim().toLowerCase();
   if (!rawSrc) return false;
   if (rawSrc.includes('/images/logo/') || rawSrc.includes('logo.png')) return true;
@@ -12,13 +13,34 @@ function shouldSkipImage(img: HTMLImageElement): boolean {
   return false;
 }
 
-function syncImageState(img: HTMLImageElement): void {
+function applyErrorFallback(img: HTMLImageElement): void {
+  img.dataset.fallbackApplied = '1';
+  img.dataset.imgState = 'error';
+  if (img.getAttribute('src') !== TRANSPARENT_IMAGE_DATA_URI) {
+    img.src = TRANSPARENT_IMAGE_DATA_URI;
+  }
+}
+
+function syncImageState(img: HTMLImageElement, srcChanged = false): void {
+  const rawSrc = (img.getAttribute('src') || '').trim();
+
+  // Giữ trạng thái lỗi (hiển thị nền logo) khi ảnh đã chuyển sang pixel trong suốt do lỗi tải
+  if (img.dataset.fallbackApplied === '1' && rawSrc === TRANSPARENT_IMAGE_DATA_URI) {
+    img.dataset.imgState = 'error';
+    return;
+  }
+
+  // Nếu React/DOM gán src mới khác pixel lỗi, xóa cờ fallback cũ để ảnh mới tải lại bình thường
+  if (srcChanged && img.dataset.fallbackApplied === '1' && rawSrc !== TRANSPARENT_IMAGE_DATA_URI) {
+    delete img.dataset.fallbackApplied;
+  }
+
   if (shouldSkipImage(img)) {
     img.dataset.imgState = 'loaded';
     return;
   }
 
-  if (img.complete && img.naturalWidth > 0) {
+  if (img.complete && img.naturalWidth > 0 && img.currentSrc !== TRANSPARENT_IMAGE_DATA_URI) {
     img.dataset.imgState = 'loaded';
   } else {
     img.dataset.imgState = 'loading';
@@ -40,7 +62,7 @@ function scanTree(node: Node): void {
 
 /**
  * Hiển thị logo DT FOOD làm nền chờ cho tất cả ảnh khi chưa tải xong,
- * và tự động gỡ nền ngay khi ảnh load hoàn tất để tránh ảnh hưởng ảnh PNG trong suốt.
+ * giữ logo khi ảnh lỗi (không thay bằng ảnh sản phẩm khác) và tự động gỡ nền ngay khi ảnh thật load xong.
  */
 export function initImageLogoPlaceholder(): void {
   if (initialized || typeof window === 'undefined' || typeof document === 'undefined') {
@@ -58,9 +80,15 @@ export function initImageLogoPlaceholder(): void {
     'load',
     (event) => {
       const target = event.target;
-      if (target instanceof HTMLImageElement) {
-        target.dataset.imgState = 'loaded';
+      if (!(target instanceof HTMLImageElement)) return;
+      if (
+        target.dataset.fallbackApplied === '1' &&
+        (target.getAttribute('src') || '').trim() === TRANSPARENT_IMAGE_DATA_URI
+      ) {
+        target.dataset.imgState = 'error';
+        return;
       }
+      target.dataset.imgState = 'loaded';
     },
     true
   );
@@ -74,8 +102,8 @@ export function initImageLogoPlaceholder(): void {
         target.dataset.imgState = 'loaded';
         return;
       }
-      // Giữ logo hiển thị nếu ảnh lỗi hoặc đang chờ fallback nạp lại
-      target.dataset.imgState = 'error';
+      // Giữ logo hiển thị khi ảnh lỗi/timeout, không thay bằng ảnh sản phẩm khác
+      applyErrorFallback(target);
     },
     true
   );
@@ -90,7 +118,7 @@ export function initImageLogoPlaceholder(): void {
         mutation.type === 'attributes' &&
         mutation.target instanceof HTMLImageElement
       ) {
-        syncImageState(mutation.target);
+        syncImageState(mutation.target, true);
       }
     }
   });

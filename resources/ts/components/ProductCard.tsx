@@ -55,6 +55,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVarian
         className="relative block aspect-square w-full overflow-hidden bg-stone-100"
       >
         <img
+          key={primaryImage}
           src={primaryImage}
           alt={
             activeVariant

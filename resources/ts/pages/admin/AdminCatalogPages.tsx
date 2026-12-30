@@ -40,7 +40,6 @@ import {
   type SortDirection,
 } from '../../components/admin/AdminUI';
 import {
-  DEFAULT_PRODUCT_IMAGE,
   formatDateTime,
   formatVND,
   getProductBestDiscount,
@@ -607,7 +606,7 @@ export const AdminProductFormPage: React.FC = () => {
           gia_ban: 250000,
           so_luong_ton: 50,
           hien_thi: 1,
-          imageUrls: [DEFAULT_PRODUCT_IMAGE],
+          imageUrls: [],
         },
       ];
     }
