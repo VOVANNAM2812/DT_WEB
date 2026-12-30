@@ -1,13 +1,13 @@
 import { resolveAssetUrl } from './format';
 
-const LOGO_ASSET_PATH = '/images/logo.png';
+const LOGO_ASSET_PATH = '/images/logo/logo-192.webp';
 let initialized = false;
 
 function shouldSkipImage(img: HTMLImageElement): boolean {
   if (img.dataset.noLogoPlaceholder === '1') return true;
   const rawSrc = (img.getAttribute('src') || img.currentSrc || '').trim().toLowerCase();
   if (!rawSrc) return false;
-  if (rawSrc.includes('logo.png')) return true;
+  if (rawSrc.includes('/images/logo/') || rawSrc.includes('logo.png')) return true;
   if (rawSrc.startsWith('data:') || rawSrc.startsWith('blob:')) return true;
   return false;
 }

@@ -544,7 +544,7 @@ export const CustomerLayout: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50/70 p-1 overflow-hidden transition-colors group-hover:border-brand-600">
               <img
-                src={resolveAssetUrl('/images/logo.png')}
+                src={resolveAssetUrl('/images/logo/logo-128.webp')}
                 alt="Siêu thị DT"
                 className="h-full w-full object-contain"
               />
@@ -686,7 +686,7 @@ export const CustomerLayout: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 p-1">
                     <img
-                      src={resolveAssetUrl('/images/logo.png')}
+                      src={resolveAssetUrl('/images/logo/logo-128.webp')}
                       alt="DT FOOD"
                       className="h-full w-full object-contain"
                     />

@@ -23,7 +23,7 @@
   --dt-shadow-md: 0 10px 26px rgba(0, 66, 35, 0.08);
   --header-h: 64px;
   --sidebar-w: 276px;
-  --dt-logo-placeholder: url('/images/logo.png');
+  --dt-logo-placeholder: url('/images/logo/logo-192.webp');
 }
 
 * {
@@ -5741,7 +5741,7 @@ tr.admin-clickable-row:hover td {
    IMAGE LOADING LOGO PLACEHOLDER (HIỂN THỊ LOGO KHI ẢNH CHƯA LOAD KỊP)
    ========================================================================== */
 
-img:not([data-img-state="loaded"]):not([src*="logo.png"]):not([src^="data:"]):not([src^="blob:"]):not([data-no-logo-placeholder="1"]) {
+img:not([data-img-state="loaded"]):not([src*="/images/logo/"]):not([src*="logo.png"]):not([src^="data:"]):not([src^="blob:"]):not([data-no-logo-placeholder="1"]) {
   background-color: #f3f7f4;
   background-image: var(--dt-logo-placeholder);
   background-repeat: no-repeat;
@@ -5750,7 +5750,7 @@ img:not([data-img-state="loaded"]):not([src*="logo.png"]):not([src^="data:"]):no
   color: transparent;
 }
 
-img[data-img-state="loading"]:not([src*="logo.png"]):not([src^="data:"]):not([src^="blob:"]):not([data-no-logo-placeholder="1"]) {
+img[data-img-state="loading"]:not([src*="/images/logo/"]):not([src*="logo.png"]):not([src^="data:"]):not([src^="blob:"]):not([data-no-logo-placeholder="1"]) {
   animation: dtImgLogoPulse 1.4s ease-in-out infinite;
 }
 
