@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import '../../css/admin.css';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
@@ -195,7 +196,7 @@ export const AdminLayout: React.FC = () => {
         >
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand-200/80 bg-brand-50/70 p-1">
             <img
-              src={resolveAssetUrl('/images/logo.png')}
+              src={resolveAssetUrl('/images/logo/logo-128.webp')}
               alt="DT FOOD"
               className="h-full w-full object-contain"
             />

@@ -1,7 +1,48 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { Banner, CartItem, DanhMuc, KhuyenMai, SanPham, StockImportReceipt, TrangThaiDonHang } from '../types';
+import type {
+  Banner,
+  CartItem,
+  DanhMuc,
+  DatabaseSchema,
+  KhuyenMai,
+  SanPham,
+  StockImportReceipt,
+  StoreSettings,
+  TrangThaiDonHang,
+} from '../types';
 import { api, ApiError, type OrderDetail, type StoreSnapshot } from '../services/api';
 import { isValidDatabaseSchema } from '../utils/format';
+
+const EMPTY_DB: DatabaseSchema = {
+  san_pham_noi_bat: [],
+  danh_muc: [],
+  san_pham: [],
+  quy_cach: [],
+  san_pham_danh_muc: [],
+  anh_quy_cach: [],
+  banner: [],
+  khuyen_mai: [],
+  quy_cach_khuyen_mai: [],
+  khach_hang: [],
+  danh_gia_san_pham: [],
+  xac_thuc_otp: [],
+  quan_tri_vien: [],
+  don_hang: [],
+  chi_tiet_don_hang: [],
+};
+
+const DEFAULT_SETTINGS: StoreSettings = {
+  otpEnabled: false,
+  companyName: 'Siêu thị DT — DT FOOD Khánh Hòa',
+  hotline: '0833 41 6868',
+  salesPhone: '0833 41 6868',
+  email: 'cskh@dtfood.vn',
+  address: 'Nhà máy Yến sào Duy Trang, TP. Nha Trang, Khánh Hòa',
+  freeShippingThreshold: 500000,
+  defaultShippingFee: 30000,
+};
+
+const FOCUS_REFRESH_COOLDOWN_MS = 30_000;
 
 export interface VariantInput {
   ma_quy_cach?: number;
@@ -31,6 +72,15 @@ type ImportStock = {
 };
 
 const CART_KEY = 'dt_web_cart_by_sku_v1';
+const PUBLIC_CACHE_KEY = 'dt_web_public_catalog_v1';
+const PUBLIC_CACHE_TTL_MS = 10 * 60 * 1000;
+
+declare global {
+  interface Window {
+    __DT_STORE_PROMISE__?: Promise<StoreSnapshot | null>;
+  }
+}
+
 function readCart(): Record<string, number> {
   try {
     const rows = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
@@ -40,20 +90,111 @@ function readCart(): Record<string, number> {
   }
 }
 
-async function loadStore() {
+function readPublicCache(): StoreSnapshot | null {
+  try {
+    const raw = localStorage.getItem(PUBLIC_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; db?: DatabaseSchema; settings?: StoreSettings };
+    if (!parsed.savedAt || Date.now() - parsed.savedAt > PUBLIC_CACHE_TTL_MS) return null;
+    if (!parsed.db || !isValidDatabaseSchema(parsed.db) || !parsed.settings) return null;
+    return {
+      db: parsed.db,
+      settings: parsed.settings,
+      session: { currentAdminId: null, currentCustomerId: null },
+      stockReceipts: [],
+      csrfToken: document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePublicCache(data: StoreSnapshot): void {
+  // Chỉ cache danh mục công khai (không lưu đơn hàng, tài khoản admin/khách hàng hay phiên).
+  if (data.session.currentAdminId) return;
+  try {
+    const publicDb: DatabaseSchema = {
+      ...EMPTY_DB,
+      san_pham_noi_bat: data.db.san_pham_noi_bat,
+      danh_muc: data.db.danh_muc,
+      san_pham: data.db.san_pham,
+      quy_cach: data.db.quy_cach,
+      san_pham_danh_muc: data.db.san_pham_danh_muc,
+      anh_quy_cach: data.db.anh_quy_cach,
+      banner: data.db.banner,
+      khuyen_mai: data.db.khuyen_mai,
+      quy_cach_khuyen_mai: data.db.quy_cach_khuyen_mai,
+      danh_gia_san_pham: data.db.danh_gia_san_pham,
+      khach_hang: data.db.khach_hang.map((c) => ({
+        ma_khach_hang: c.ma_khach_hang,
+        ho_ten: c.ho_ten,
+        so_dien_thoai: '',
+        email: null,
+        dia_chi: null,
+        xac_minh_so_dien_thoai_luc: null,
+      })),
+    };
+    localStorage.setItem(
+      PUBLIC_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), db: publicDb, settings: data.settings })
+    );
+  } catch {
+    /* Bỏ qua nếu trình duyệt chặn storage hoặc hết dung lượng. */
+  }
+}
+
+async function loadStore(): Promise<StoreSnapshot> {
+  if (typeof window !== 'undefined' && window.__DT_STORE_PROMISE__) {
+    const prefetched = window.__DT_STORE_PROMISE__;
+    delete window.__DT_STORE_PROMISE__;
+    const data = await prefetched;
+    if (data && isValidDatabaseSchema(data.db)) {
+      const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
+      if (data.csrfToken && token) token.content = data.csrfToken;
+      writePublicCache(data);
+      return data;
+    }
+  }
   const data = await api<StoreSnapshot>('store');
   if (!isValidDatabaseSchema(data.db)) throw new Error('Dữ liệu cửa hàng không hợp lệ.');
+  writePublicCache(data);
   return data;
 }
 
+function readInlineBootstrap(): StoreSnapshot | null {
+  if (typeof document === 'undefined') return null;
+  const el = document.getElementById('dt-initial-store');
+  if (!el?.textContent) return null;
+  try {
+    const parsed = JSON.parse(el.textContent) as StoreSnapshot;
+    el.remove();
+    if (!parsed || !isValidDatabaseSchema(parsed.db)) return null;
+    const token = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
+    if (parsed.csrfToken && token) token.content = parsed.csrfToken;
+    writePublicCache(parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 function useStoreValue() {
-  const [store, setStore] = useState<StoreSnapshot | null>(null);
+  const initialBootstrap = useRef<StoreSnapshot | null | undefined>(undefined);
+  if (initialBootstrap.current === undefined) {
+    initialBootstrap.current = readInlineBootstrap();
+  }
+  const hasInlineBootstrap = initialBootstrap.current !== null;
+  const [store, setStore] = useState<StoreSnapshot | null>(
+    () => initialBootstrap.current ?? readPublicCache()
+  );
+  const [sessionSynced, setSessionSynced] = useState(hasInlineBootstrap);
   const [loadError, setLoadError] = useState('');
   const [quantities, setQuantities] = useState(readCart);
   const [toast, showToast] = useState('');
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const pendingOrder = useRef<{ fingerprint: string; key: string } | null>(null);
   const inFlight = useRef(false);
+  const lastFetchedAt = useRef(hasInlineBootstrap ? Date.now() : 0);
 
   // Serialize writes and refreshes so a slow response cannot replace newer session data.
   const enqueue = useCallback(<T,>(run: () => Promise<T>) => {
@@ -63,20 +204,39 @@ function useStoreValue() {
   }, []);
 
   const refresh = useCallback(() => enqueue(async () => {
-    try {
-      setStore(await loadStore());
+    const attemptLoad = async () => {
+      const next = await loadStore();
+      lastFetchedAt.current = Date.now();
+      setStore(next);
+      setSessionSynced(true);
       setLoadError('');
+    };
+    try {
+      await attemptLoad();
     } catch {
-      setLoadError('Không tải được cửa hàng. Kiểm tra Laravel và MySQL rồi thử lại.');
+      // Tự thử lại 1 lần sau 1.2s khi mạng 3G chập chờn trước khi báo lỗi.
+      await new Promise((r) => window.setTimeout(r, 1200));
+      try {
+        await attemptLoad();
+      } catch {
+        setSessionSynced(true);
+        setLoadError((prev) => prev || 'Không tải được cửa hàng. Kiểm tra kết nối mạng rồi thử lại.');
+      }
     }
   }), [enqueue]);
 
   useEffect(() => {
-    void refresh();
-    const onFocus = () => { void refresh(); };
+    if (!hasInlineBootstrap) {
+      void refresh();
+    }
+    const onFocus = () => {
+      if (Date.now() - lastFetchedAt.current >= FOCUS_REFRESH_COOLDOWN_MS) {
+        void refresh();
+      }
+    };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [refresh]);
+  }, [hasInlineBootstrap, refresh]);
   useEffect(() => {
     if (!store?.session.currentAdminId) return;
     const timer = window.setInterval(() => {
@@ -93,8 +253,12 @@ function useStoreValue() {
     try { localStorage.setItem(CART_KEY, JSON.stringify(quantities)); } catch { /* In-memory cart still works. */ }
   }, [quantities]);
 
-  if (!store) return { ready: false as const, refresh, loadError };
-  const { db, session, settings, stockReceipts } = store;
+  const loading = !store && !loadError;
+  const authLoading = !sessionSynced;
+  const db = store?.db ?? EMPTY_DB;
+  const session = store?.session ?? { currentAdminId: null, currentCustomerId: null };
+  const settings = store?.settings ?? DEFAULT_SETTINGS;
+  const stockReceipts = store?.stockReceipts ?? [];
   const currentAdmin = db.quan_tri_vien.find(a => a.ma_quan_tri_vien === session.currentAdminId) ?? null;
   const currentCustomer = db.khach_hang.find(c => c.ma_khach_hang === session.currentCustomerId) ?? null;
 
@@ -103,17 +267,26 @@ function useStoreValue() {
       try {
         const result = await operation();
         if (result.db && result.session && result.settings && result.csrfToken && result.stockReceipts) {
+          lastFetchedAt.current = Date.now();
           setStore(result as StoreSnapshot);
         } else {
           // Do not resubmit a successful order just because a later refresh failed.
-          try { setStore(await loadStore()); } catch { setLoadError('Dữ liệu đã lưu. Vui lòng tải lại trang.'); }
+          try {
+            const next = await loadStore();
+            lastFetchedAt.current = Date.now();
+            setStore(next);
+          } catch { setLoadError('Dữ liệu đã lưu. Vui lòng tải lại trang.'); }
         }
         if (message) showToast(message);
         return result;
       } catch (error) {
         const reason = error instanceof ApiError ? error.message : 'Không kết nối được máy chủ. Vui lòng thử lại.';
         if (error instanceof ApiError && [401, 409, 419, 422].includes(error.status)) {
-          try { setStore(await loadStore()); } catch { setLoadError('Vui lòng tải lại trang.'); }
+          try {
+            const next = await loadStore();
+            lastFetchedAt.current = Date.now();
+            setStore(next);
+          } catch { setLoadError('Vui lòng tải lại trang.'); }
         }
         showToast(reason);
         return { ok: false, error: reason };
@@ -179,7 +352,7 @@ function useStoreValue() {
   }
 
   return {
-    ready: true as const, db, loading: false, loadError, settings, toast, showToast, cart,
+    db, loading, authLoading, loadError, settings, toast, showToast, cart,
     currentAdmin, currentCustomer, stockReceipts, refresh, cartCount: cart.length,
     addToCart: (id: number, qty = 1) => updateCartQty(id, qty, true),
     updateCartQty,
@@ -221,16 +394,10 @@ function useStoreValue() {
   };
 }
 
-const StoreContext = createContext<Extract<ReturnType<typeof useStoreValue>, { ready: true }> | null>(null);
+const StoreContext = createContext<ReturnType<typeof useStoreValue> | null>(null);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const store = useStoreValue();
-  if (!store.ready) return (
-    <div className="p-10 text-center" role="status">
-      {store.loadError || 'Đang tải cửa hàng…'}
-      {store.loadError && <button className="btn btn-primary ml-4" onClick={() => void store.refresh()}>Thử lại</button>}
-    </div>
-  );
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 };
 

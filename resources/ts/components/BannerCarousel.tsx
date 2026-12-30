@@ -104,38 +104,31 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
     };
   }, [banners, count]);
 
-  // Mount active + immediate neighbors (next & prev) cleanly without loading all banners at once
+  const [firstSlideLoaded, setFirstSlideLoaded] = useState(false);
+
+  // Chỉ tải ảnh banner đầu tiên khi mới mở trang (tránh 3 banner tải cùng lúc làm nghẽn mạng 3G).
+  // Sau khi banner đầu tải xong (hoặc người dùng chuyển slide), mới tải dần banner kế tiếp.
   useEffect(() => {
     if (count === 0) return;
     setMountedIndices((prev) => {
-      if (
-        prev.has(safeIdx) &&
-        (count <= 1 || (prev.has(defaultNextIdx) && prev.has(defaultPrevIdx)))
-      ) {
-        return prev;
-      }
       const next = new Set(prev);
       next.add(safeIdx);
-      if (count > 1) {
+      if (count > 1 && (firstSlideLoaded || safeIdx > 0 || phase !== 'idle')) {
         next.add(defaultNextIdx);
-        next.add(defaultPrevIdx);
+        if (phase === 'dragging' || phase === 'animating-prev' || safeIdx > 0) {
+          next.add(defaultPrevIdx);
+        }
       }
-      return next;
+      return next.size === prev.size ? prev : next;
     });
+  }, [safeIdx, defaultNextIdx, defaultPrevIdx, count, firstSlideLoaded, phase]);
 
-    if (count > 1) {
-      const nextBanner = banners[defaultNextIdx];
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      const nextSrc = resolveAssetUrl(
-        isMobile && nextBanner.duong_dan_anh_mobile
-          ? nextBanner.duong_dan_anh_mobile
-          : nextBanner.duong_dan_anh
-      );
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = nextSrc;
-    }
-  }, [safeIdx, defaultNextIdx, defaultPrevIdx, count, banners]);
+  // Dự phòng: nếu ảnh đầu tiên tải lâu trên mạng chậm, cho phép mount slide kế sau 3.5s để auto-slide mượt.
+  useEffect(() => {
+    if (count <= 1 || firstSlideLoaded) return;
+    const timer = window.setTimeout(() => setFirstSlideLoaded(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, [count, firstSlideLoaded]);
 
   useEffect(() => {
     return () => {
@@ -420,10 +413,14 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
               className="dt-banner-img"
               style={imgStyle}
               loading={idx === 0 ? 'eager' : 'lazy'}
-              decoding={idx === 0 ? 'sync' : 'async'}
+              decoding="async"
               fetchPriority={idx === 0 ? 'high' : 'low'}
               draggable={false}
+              onLoad={() => {
+                if (idx === 0 && !firstSlideLoaded) setFirstSlideLoaded(true);
+              }}
               onError={() => {
+                if (idx === 0 && !firstSlideLoaded) setFirstSlideLoaded(true);
                 setFailedIds((prev) => {
                   if (prev.has(banner.ma_banner)) return prev;
                   const next = new Set(prev);

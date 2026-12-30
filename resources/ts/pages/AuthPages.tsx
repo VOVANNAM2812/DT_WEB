@@ -149,7 +149,7 @@ export const LoginPage: React.FC = () => {
       <div className="rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-xs">
         <div className="text-center">
           <img
-            src={resolveAssetUrl('/images/logo.png')}
+            src={resolveAssetUrl('/images/logo/logo-128.webp')}
             alt="Siêu thị DT"
             className="mx-auto h-11 w-11 rounded-xl border border-stone-200/80 bg-stone-50 p-1.5 object-contain"
           />

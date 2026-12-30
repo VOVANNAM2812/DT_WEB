@@ -46,7 +46,7 @@ export const HomePage: React.FC = () => {
       ? rawSort
       : 'default';
 
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(8);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const hasActiveFilters =
@@ -65,7 +65,7 @@ export const HomePage: React.FC = () => {
       next.set(key, value);
     }
     setSearchParams(next, { replace: true });
-    setVisibleCount(12);
+    setVisibleCount(8);
   };
 
   const toggleBrandFilter = (brand: string) => {
@@ -85,12 +85,12 @@ export const HomePage: React.FC = () => {
       next.set(paramKey, '1');
     }
     setSearchParams(next, { replace: true });
-    setVisibleCount(12);
+    setVisibleCount(8);
   };
 
   const handleClearFilters = () => {
     setSearchParams(new URLSearchParams(), { replace: true });
-    setVisibleCount(12);
+    setVisibleCount(8);
   };
 
   const scrollToFilterBar = () => {
@@ -185,7 +185,7 @@ export const HomePage: React.FC = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisibleCount((c) => Math.min(c + 12, filteredEntries.length));
+          setVisibleCount((c) => Math.min(c + 8, filteredEntries.length));
         }
       },
       { rootMargin: '220px 0px' }
@@ -247,12 +247,13 @@ export const HomePage: React.FC = () => {
           </div>
         ) : (
           <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-            {shownEntries.map(({ product, variant }) => (
+            {shownEntries.map(({ product, variant }, idx) => (
               <ProductCard
                 key={variant.ma_quy_cach}
                 product={product}
                 initialVariantId={variant.ma_quy_cach}
                 featured={featuredRank.has(variant.ma_quy_cach)}
+                priority={idx < 4}
               />
             ))}
           </section>

@@ -85,7 +85,9 @@ export const ORDER_STATUS_META: Record<
   da_huy: { label: 'Đã hủy', bg: '#fee2e2', color: '#991b1b' },
 };
 
-export const DEFAULT_PRODUCT_IMAGE = '/images/products/dt-ydp70hq/dtnest-duong-phen-hop.webp';
+export const DEFAULT_PRODUCT_IMAGE = '/images/logo/logo-192.webp';
+export const TRANSPARENT_IMAGE_DATA_URI =
+  'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221%22 height=%221%22/%3E';
 
 export function resolveAssetUrl(path: string): string {
   if (!path) return '';
@@ -144,11 +146,29 @@ export function resolveAssetUrl(path: string): string {
   return `${normalizedEnvBase}${stripped}`;
 }
 
+/** Chuyển đường dẫn ảnh sản phẩm đầy đủ sang bản thumbnail 420px WebP nhẹ cho lưới thẻ/tìm kiếm. */
+export function resolveProductThumbUrl(url: string): string {
+  if (!url || /^(data:|blob:)/i.test(url)) return url;
+  if (url.includes('/thumb/') || url.includes('/drive-catalog/')) return url;
+  return url.replace(
+    /(\/images\/products\/[^/?#]+)\/([^/?#]+\.webp)(\?[^#]*)?(#.*)?$/i,
+    '$1/thumb/$2$3$4'
+  );
+}
+
 export function handleImageError(e: React.SyntheticEvent<HTMLImageElement>): void {
   const img = e.currentTarget;
+  const fullSrc = img.dataset.fullSrc?.trim();
+  if (fullSrc && img.dataset.thumbFallbackApplied !== '1' && img.src !== fullSrc) {
+    img.dataset.thumbFallbackApplied = '1';
+    img.dataset.imgState = 'loading';
+    img.src = fullSrc;
+    return;
+  }
   if (img.dataset.fallbackApplied === '1') return;
   img.dataset.fallbackApplied = '1';
-  img.src = resolveAssetUrl(DEFAULT_PRODUCT_IMAGE);
+  img.dataset.imgState = 'error';
+  img.src = TRANSPARENT_IMAGE_DATA_URI;
 }
 
 export function getProductVariants(

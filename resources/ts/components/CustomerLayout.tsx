@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Check,
   RotateCcw,
-  Database,
   Factory,
   Headphones,
   Info,
@@ -37,7 +36,7 @@ import { SearchBarWithSuggestions } from './SearchBarWithSuggestions';
 const SEARCH_STORAGE_KEY = 'dt_search_query';
 
 export const CustomerLayout: React.FC = () => {
-  const { db, loading, loadError, cartCount, currentCustomer, settings, toast, refresh } =
+  const { db, loadError, cartCount, currentCustomer, settings, toast, refresh } =
     useStore();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
@@ -544,7 +543,7 @@ export const CustomerLayout: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-200 bg-brand-50/70 p-1 overflow-hidden transition-colors group-hover:border-brand-600">
               <img
-                src={resolveAssetUrl('/images/logo.png')}
+                src={resolveAssetUrl('/images/logo/logo-128.webp')}
                 alt="Siêu thị DT"
                 className="h-full w-full object-contain"
               />
@@ -639,12 +638,7 @@ export const CustomerLayout: React.FC = () => {
         )}
 
         <main className="dt-main flex-1 min-w-0">
-          {loading ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center shadow-xs">
-              <Database size={28} className="mx-auto mb-2.5 text-brand-600 animate-pulse" />
-              <div className="font-bold text-stone-800">Đang tải dữ liệu cửa hàng...</div>
-            </div>
-          ) : loadError ? (
+          {loadError && db.san_pham.length === 0 ? (
             <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-xs">
               <h3 className="mt-0 text-lg font-bold text-red-700">Không thể tải dữ liệu</h3>
               <p className="text-sm text-stone-600 my-2">{loadError}</p>
@@ -675,7 +669,9 @@ export const CustomerLayout: React.FC = () => {
                   </Link>
                 </div>
               )}
-              <Outlet />
+              <React.Suspense fallback={null}>
+                <Outlet />
+              </React.Suspense>
             </>
           )}
 
@@ -686,7 +682,7 @@ export const CustomerLayout: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 p-1">
                     <img
-                      src={resolveAssetUrl('/images/logo.png')}
+                      src={resolveAssetUrl('/images/logo/logo-128.webp')}
                       alt="DT FOOD"
                       className="h-full w-full object-contain"
                     />

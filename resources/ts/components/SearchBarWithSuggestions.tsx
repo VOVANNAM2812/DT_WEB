@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Flame, PackageSearch, Search, Sparkles, X } from 'lucide-react';
 import { DatabaseSchema } from '../types';
-import { formatVND, handleImageError } from '../utils/format';
+import { formatVND, handleImageError, resolveProductThumbUrl } from '../utils/format';
 import {
   getDefaultSuggestedVariants,
   getHighlightSegments,
@@ -354,9 +354,11 @@ export const SearchBarWithSuggestions: React.FC<SearchBarWithSuggestionsProps> =
                         {/* Hình ảnh sản phẩm */}
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 shadow-2xs">
                           <img
-                            src={item.image}
+                            src={resolveProductThumbUrl(item.image)}
+                            data-full-src={item.image}
                             alt={`${item.product.ten_san_pham} - ${item.variant.ten_quy_cach}`}
                             loading="lazy"
+                            decoding="async"
                             onError={handleImageError}
                             className={`h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 ${
                               outOfStock ? 'opacity-60' : ''

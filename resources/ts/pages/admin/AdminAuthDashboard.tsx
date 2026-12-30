@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import '../../../css/admin.css';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlignLeft,
@@ -84,7 +85,7 @@ export const AdminLoginPage: React.FC = () => {
           <div className="flex items-center gap-3.5">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand-200/80 bg-brand-50/70 p-1.5">
               <img
-                src={resolveAssetUrl('/images/logo.png')}
+                src={resolveAssetUrl('/images/logo/logo-128.webp')}
                 alt="DT FOOD Admin"
                 className="h-full w-full object-contain"
               />

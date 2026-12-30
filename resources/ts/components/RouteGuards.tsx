@@ -51,9 +51,9 @@ export const ScrollToTopButton: React.FC = () => {
 };
 
 export const RequireCustomerAuth: React.FC = () => {
-  const { currentCustomer, loading } = useStore();
+  const { currentCustomer, authLoading } = useStore();
   const location = useLocation();
-  if (loading) return null;
+  if (authLoading) return null;
   if (!currentCustomer) {
     return <Navigate to="/dang-nhap" state={{ from: location.pathname }} replace />;
   }
@@ -61,9 +61,9 @@ export const RequireCustomerAuth: React.FC = () => {
 };
 
 export const RequireAdminAuth: React.FC = () => {
-  const { currentAdmin, loading } = useStore();
+  const { currentAdmin, authLoading } = useStore();
   const location = useLocation();
-  if (loading) return null;
+  if (authLoading) return null;
   if (!currentAdmin) {
     return <Navigate to="/admin/dang-nhap" state={{ from: location.pathname }} replace />;
   }

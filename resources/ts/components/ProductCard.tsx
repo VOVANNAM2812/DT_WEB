@@ -12,15 +12,22 @@ import {
   getProductVariants,
   getVariantPrimaryImage,
   handleImageError,
+  resolveProductThumbUrl,
 } from '../utils/format';
 
 interface ProductCardProps {
   product: SanPham;
   initialVariantId?: number;
   featured?: boolean;
+  priority?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVariantId, featured = false }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  initialVariantId,
+  featured = false,
+  priority = false,
+}) => {
   const { db, addToCart } = useStore();
   const variants = useMemo(
     () => getProductVariants(db, product.ma_san_pham, true),
@@ -35,6 +42,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVarian
   const primaryImage = activeVariant
     ? getVariantPrimaryImage(db, activeVariant.ma_quy_cach)
     : getProductPrimaryImage(db, product.ma_san_pham);
+  const thumbImage = resolveProductThumbUrl(primaryImage);
 
   const { originalPrice, finalPrice, discountPercent } = activeVariant
     ? getEffectiveVariantPrice(db, activeVariant.ma_quy_cach, activeVariant.gia_ban)
@@ -55,13 +63,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, initialVarian
         className="relative block aspect-square w-full overflow-hidden bg-stone-100"
       >
         <img
-          src={primaryImage}
+          key={thumbImage}
+          src={thumbImage}
+          data-full-src={primaryImage}
           alt={
             activeVariant
               ? `${product.ten_san_pham} - ${activeVariant.ten_quy_cach}`
               : product.ten_san_pham
           }
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'low'}
+          decoding="async"
           onError={handleImageError}
           className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
             outOfStock ? 'opacity-65' : ''
