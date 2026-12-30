@@ -90,12 +90,47 @@ const LegacyCategoryRedirect: React.FC = () => {
   return <Navigate to={categoryId ? `/?danh_muc=${encodeURIComponent(categoryId)}` : '/?scroll=san-pham'} replace />;
 };
 
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[#f6f7f5] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm">
+            <h1 className="text-base font-bold text-red-700">Không thể tải trang</h1>
+            <p className="mt-2 text-xs text-stone-600">
+              {this.state.error.message || 'Đã xảy ra lỗi khi tải tài nguyên ứng dụng.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            >
+              Tải lại trang
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export const App: React.FC = () => {
   return (
     <StoreProvider>
       <RouterWrapper>
         <ScrollToTop />
         <ScrollToTopButton />
+        <RouteErrorBoundary>
         <React.Suspense fallback={<p role="status">Đang tải trang…</p>}>
           <Routes>
             {/* Khu vực khách hàng */}
@@ -178,6 +213,7 @@ export const App: React.FC = () => {
             </Route>
           </Routes>
         </React.Suspense>
+        </RouteErrorBoundary>
       </RouterWrapper>
     </StoreProvider>
   );
