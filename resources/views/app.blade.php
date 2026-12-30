@@ -8,6 +8,7 @@
     <meta name="app-base-url" content="{{ rtrim(asset(''), '/') }}/" />
     <title>DT FOOD — Yến Sào & Rong Nho Khánh Hòa Chính Hãng</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}" />
+    <link rel="preload" as="image" href="{{ asset('images/logo.png') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

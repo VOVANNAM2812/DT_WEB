@@ -424,6 +424,7 @@ export const ProductDetailPage: React.FC = () => {
               aria-label={`Phóng to ảnh ${sp.ten_san_pham}`}
             >
               <img
+                key={activeUrl}
                 src={activeUrl}
                 alt={sp.ten_san_pham}
                 onError={handleImageError}
