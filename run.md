@@ -93,7 +93,7 @@ QUEUE_CONNECTION=sync
 OTP_URL=
 ```
 
-> **Lưu ý:** Giữ `OTP_URL=` (để trống) để tắt xác thực OTP thật qua Zalo khi chạy local; nếu xóa hẳn dòng này, `config/services.php` sẽ lấy URL mặc định `https://besieuthidt.io.vn/sign-in`. Sau khi sửa `.env`, chạy `php artisan config:clear`.
+> **Lưu ý:** URL dịch vụ OTP luôn lấy từ biến `OTP_URL` trong `.env` (không ghi cứng trong mã nguồn). Để trống `OTP_URL=` sẽ tắt đăng nhập OTP ở local; khi cần bật OTP, điền `OTP_URL=https://<domain>` (hoặc `https://<domain>/sign-in`) vào `.env` rồi chạy `php artisan config:clear`.
 
 ---
 
