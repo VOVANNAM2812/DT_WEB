@@ -192,6 +192,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           }}
         >
           <img
+            key={current.src}
             src={current.src}
             alt={current.alt || caption}
             className="dt-lightbox-img"
