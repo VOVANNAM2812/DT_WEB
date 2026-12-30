@@ -109,10 +109,6 @@ OTP_SEND_SUCCESS_FIELD=success
 OTP_VERIFY_SUCCESS_FIELD=success
 ```
 
-> **Lưu ý về `OTP_URL`:**
-> - Khi đặt `OTP_URL=` (để trống như `.env.example`), đăng nhập OTP của khách hàng sẽ tắt ở local (`settings.otpEnabled = false`).
-> - Nếu file `.env` cũ **thiếu hẳn dòng `OTP_URL`**, Laravel sẽ lấy giá trị mặc định `https://besieuthidt.io.vn/sign-in` trong `config/services.php` và bật xác thực OTP thật qua Zalo. Sau khi sửa `.env`, chạy `php artisan config:clear`.
-
 4. Chạy migration và nạp bộ dữ liệu demo đầy đủ:
 
 ```powershell
