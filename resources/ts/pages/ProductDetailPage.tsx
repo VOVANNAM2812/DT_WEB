@@ -115,6 +115,7 @@ export const ProductDetailPage: React.FC = () => {
   const [isDraggingThumbs, setIsDraggingThumbs] = useState(false);
   const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [loadedFullUrl, setLoadedFullUrl] = useState('');
   const thumbStripRef = useRef<HTMLDivElement | null>(null);
   const thumbBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRowRef = useRef<HTMLDivElement | null>(null);
@@ -351,7 +352,6 @@ export const ProductDetailPage: React.FC = () => {
     resolveAssetUrl(DEFAULT_PRODUCT_IMAGE);
   const activeThumbUrl = resolveProductThumbUrl(activeUrl);
   const hasSeparateThumb = activeThumbUrl !== activeUrl;
-  const [loadedFullUrl, setLoadedFullUrl] = useState('');
   const isFullPhotoLoaded = !hasSeparateThumb || loadedFullUrl === activeUrl;
   const displayTitle = `${sp.ten_san_pham} — ${activeVariant.ten_quy_cach}`;
   const lightboxImages =
