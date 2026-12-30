@@ -16,8 +16,12 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
-import { ImageLightbox } from '../components/ImageLightbox';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+const ImageLightbox = React.lazy(async () => ({
+  default: (await import('../components/ImageLightbox')).ImageLightbox,
+}));
+const ConfirmDialog = React.lazy(async () => ({
+  default: (await import('../components/ConfirmDialog')).ConfirmDialog,
+}));
 import {
   DEFAULT_PRODUCT_IMAGE,
   formatDateTime,
@@ -30,6 +34,7 @@ import {
   handleImageError,
   productBelongsToCategory,
   resolveAssetUrl,
+  resolveProductThumbUrl,
 } from '../utils/format';
 
 const RatingStars: React.FC<{ value: number; size?: number }> = ({ value, size = 15 }) => (
@@ -344,6 +349,10 @@ export const ProductDetailPage: React.FC = () => {
   const activeUrl =
     images[selectedImg]?.duong_dan_anh ||
     resolveAssetUrl(DEFAULT_PRODUCT_IMAGE);
+  const activeThumbUrl = resolveProductThumbUrl(activeUrl);
+  const hasSeparateThumb = activeThumbUrl !== activeUrl;
+  const [loadedFullUrl, setLoadedFullUrl] = useState('');
+  const isFullPhotoLoaded = !hasSeparateThumb || loadedFullUrl === activeUrl;
   const displayTitle = `${sp.ten_san_pham} — ${activeVariant.ten_quy_cach}`;
   const lightboxImages =
     images.length > 0
@@ -422,14 +431,45 @@ export const ProductDetailPage: React.FC = () => {
               className="pd-photo-trigger"
               onClick={handleOpenLightbox}
               aria-label={`Phóng to ảnh ${sp.ten_san_pham}`}
+              style={{ position: 'relative' }}
             >
+              {hasSeparateThumb && (
+                <img
+                  key={`thumb-${activeThumbUrl}`}
+                  src={activeThumbUrl}
+                  data-full-src={activeUrl}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  onError={handleImageError}
+                  draggable={false}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+              )}
               <img
                 key={activeUrl}
                 src={activeUrl}
                 alt={sp.ten_san_pham}
+                fetchPriority="high"
+                decoding="async"
+                data-no-logo-placeholder={hasSeparateThumb ? '1' : undefined}
+                onLoad={() => setLoadedFullUrl(activeUrl)}
                 onError={handleImageError}
                 draggable={false}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: isFullPhotoLoaded ? 1 : 0,
+                  transition: 'opacity 180ms ease-out',
+                }}
               />
             </button>
             <span className="pd-zoom-badge" aria-hidden="true">
@@ -506,8 +546,11 @@ export const ProductDetailPage: React.FC = () => {
                     aria-current={idx === selectedImg ? 'true' : undefined}
                   >
                     <img
-                      src={img.duong_dan_anh}
+                      src={resolveProductThumbUrl(img.duong_dan_anh)}
+                      data-full-src={img.duong_dan_anh}
                       alt={`${sp.ten_san_pham} #${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={handleImageError}
                       draggable={false}
                     />
@@ -1124,23 +1167,27 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         )}
 
-        <ConfirmDialog
-          open={deletingReviewId !== null}
-          title="Xóa đánh giá này?"
-          description="Nhận xét và số sao bạn đã gửi cho sản phẩm này sẽ bị xóa vĩnh viễn. Bạn vẫn có thể viết đánh giá mới sau đó."
-          confirmLabel="Xóa đánh giá"
-          variant="danger"
-          onConfirm={() => {
-            if (deletingReviewId !== null) {
-              deleteReview(deletingReviewId);
-              if (editingReviewId === deletingReviewId) {
-                setEditingReviewId(null);
-              }
-            }
-            setDeletingReviewId(null);
-          }}
-          onCancel={() => setDeletingReviewId(null)}
-        />
+        {deletingReviewId !== null && (
+          <React.Suspense fallback={null}>
+            <ConfirmDialog
+              open
+              title="Xóa đánh giá này?"
+              description="Nhận xét và số sao bạn đã gửi cho sản phẩm này sẽ bị xóa vĩnh viễn. Bạn vẫn có thể viết đánh giá mới sau đó."
+              confirmLabel="Xóa đánh giá"
+              variant="danger"
+              onConfirm={() => {
+                if (deletingReviewId !== null) {
+                  deleteReview(deletingReviewId);
+                  if (editingReviewId === deletingReviewId) {
+                    setEditingReviewId(null);
+                  }
+                }
+                setDeletingReviewId(null);
+              }}
+              onCancel={() => setDeletingReviewId(null)}
+            />
+          </React.Suspense>
+        )}
       </section>
 
       {/* 5. SẢN PHẨM CÙNG DANH MỤC */}
@@ -1175,8 +1222,11 @@ export const ProductDetailPage: React.FC = () => {
             aria-label={`Phóng to ảnh ${sp.ten_san_pham}`}
           >
             <img
-              src={activeUrl}
+              src={activeThumbUrl}
+              data-full-src={activeUrl}
               alt=""
+              loading="lazy"
+              decoding="async"
               onError={handleImageError}
               className="pd-mobile-sticky-thumb"
             />
@@ -1211,14 +1261,18 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </div>
 
-      <ImageLightbox
-        open={lightboxOpen}
-        images={lightboxImages}
-        initialIndex={selectedImg}
-        onIndexChange={setSelectedImg}
-        title={displayTitle}
-        onClose={() => setLightboxOpen(false)}
-      />
+      {lightboxOpen && (
+        <React.Suspense fallback={null}>
+          <ImageLightbox
+            open
+            images={lightboxImages}
+            initialIndex={selectedImg}
+            onIndexChange={setSelectedImg}
+            title={displayTitle}
+            onClose={() => setLightboxOpen(false)}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };

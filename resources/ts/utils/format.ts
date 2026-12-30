@@ -146,8 +146,25 @@ export function resolveAssetUrl(path: string): string {
   return `${normalizedEnvBase}${stripped}`;
 }
 
+/** Chuyển đường dẫn ảnh sản phẩm đầy đủ sang bản thumbnail 420px WebP nhẹ cho lưới thẻ/tìm kiếm. */
+export function resolveProductThumbUrl(url: string): string {
+  if (!url || /^(data:|blob:)/i.test(url)) return url;
+  if (url.includes('/thumb/') || url.includes('/drive-catalog/')) return url;
+  return url.replace(
+    /(\/images\/products\/[^/?#]+)\/([^/?#]+\.webp)(\?[^#]*)?(#.*)?$/i,
+    '$1/thumb/$2$3$4'
+  );
+}
+
 export function handleImageError(e: React.SyntheticEvent<HTMLImageElement>): void {
   const img = e.currentTarget;
+  const fullSrc = img.dataset.fullSrc?.trim();
+  if (fullSrc && img.dataset.thumbFallbackApplied !== '1' && img.src !== fullSrc) {
+    img.dataset.thumbFallbackApplied = '1';
+    img.dataset.imgState = 'loading';
+    img.src = fullSrc;
+    return;
+  }
   if (img.dataset.fallbackApplied === '1') return;
   img.dataset.fallbackApplied = '1';
   img.dataset.imgState = 'error';

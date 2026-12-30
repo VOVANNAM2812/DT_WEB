@@ -31,8 +31,14 @@ function syncImageState(img: HTMLImageElement, srcChanged = false): void {
   }
 
   // Nếu React/DOM gán src mới khác pixel lỗi, xóa cờ fallback cũ để ảnh mới tải lại bình thường
-  if (srcChanged && img.dataset.fallbackApplied === '1' && rawSrc !== TRANSPARENT_IMAGE_DATA_URI) {
-    delete img.dataset.fallbackApplied;
+  if (srcChanged && rawSrc !== TRANSPARENT_IMAGE_DATA_URI) {
+    if (img.dataset.fallbackApplied === '1') {
+      delete img.dataset.fallbackApplied;
+    }
+    const fullSrc = img.dataset.fullSrc?.trim();
+    if (img.dataset.thumbFallbackApplied === '1' && rawSrc !== fullSrc) {
+      delete img.dataset.thumbFallbackApplied;
+    }
   }
 
   if (shouldSkipImage(img)) {
@@ -100,6 +106,14 @@ export function initImageLogoPlaceholder(): void {
       if (!(target instanceof HTMLImageElement)) return;
       if (shouldSkipImage(target)) {
         target.dataset.imgState = 'loaded';
+        return;
+      }
+      // Nếu ảnh thumbnail 420px chưa có (ví dụ ảnh admin mới tải lên), thử lại bằng ảnh gốc trước khi hiện logo
+      const fullSrc = target.dataset.fullSrc?.trim();
+      if (fullSrc && target.dataset.thumbFallbackApplied !== '1' && target.src !== fullSrc) {
+        target.dataset.thumbFallbackApplied = '1';
+        target.dataset.imgState = 'loading';
+        target.src = fullSrc;
         return;
       }
       // Giữ logo hiển thị khi ảnh lỗi/timeout, không thay bằng ảnh sản phẩm khác

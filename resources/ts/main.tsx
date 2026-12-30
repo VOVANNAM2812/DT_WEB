@@ -4,8 +4,6 @@ import App from './App';
 import { initImageLogoPlaceholder } from './utils/imagePlaceholder';
 import '../css/tailwind.css';
 import '../css/index.css';
-import '../css/admin.css';
-import '../css/factory.css';
 
 initImageLogoPlaceholder();
 

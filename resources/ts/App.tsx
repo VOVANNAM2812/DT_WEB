@@ -9,7 +9,6 @@ import {
 } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { CustomerLayout } from './components/CustomerLayout';
-import { AdminLayout } from './components/AdminLayout';
 import {
   RequireAdminAuth,
   RequireCustomerAuth,
@@ -17,29 +16,48 @@ import {
   ScrollToTopButton,
 } from './components/RouteGuards';
 import { HomePage } from './pages/HomePage';
-import { SearchPage } from './pages/CatalogPages';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CartPage, CheckoutPage, OrderLookupPage } from './pages/CartCheckoutPages';
-import { ForgotPasswordPage, LoginPage, RegisterPage } from './pages/AuthPages';
-import {
-  AccountLayout,
-  CustomerOrderDetailPage,
-  CustomerOrdersPage,
-  CustomerReviewsPage,
-  ProfilePage,
-} from './pages/AccountPages';
-import {
-  AboutPage,
-  ContactPage,
-  NotFoundPage,
-  PrivacyPolicyPage,
-  TermsPage,
-} from './pages/InfoPages';
-import { FactoryPage } from './pages/FactoryPage';
 
 function lazyPages<T extends Record<string, React.ComponentType>>(load: () => Promise<T>) {
   return (name: keyof T) => React.lazy(async () => ({ default: (await load())[name] }));
 }
+
+const catalogPages = lazyPages(() => import('./pages/CatalogPages'));
+const SearchPage = catalogPages('SearchPage');
+
+const cartCheckout = lazyPages(() => import('./pages/CartCheckoutPages'));
+const CartPage = cartCheckout('CartPage');
+const CheckoutPage = cartCheckout('CheckoutPage');
+const OrderLookupPage = cartCheckout('OrderLookupPage');
+
+const authPages = lazyPages(() => import('./pages/AuthPages'));
+const ForgotPasswordPage = authPages('ForgotPasswordPage');
+const LoginPage = authPages('LoginPage');
+const RegisterPage = authPages('RegisterPage');
+
+const accountPages = lazyPages(() => import('./pages/AccountPages'));
+const AccountLayout = accountPages('AccountLayout');
+const CustomerOrderDetailPage = accountPages('CustomerOrderDetailPage');
+const CustomerOrdersPage = accountPages('CustomerOrdersPage');
+const CustomerReviewsPage = accountPages('CustomerReviewsPage');
+const ProfilePage = accountPages('ProfilePage');
+
+const infoPages = lazyPages(() => import('./pages/InfoPages'));
+const AboutPage = infoPages('AboutPage');
+const ContactPage = infoPages('ContactPage');
+const NotFoundPage = infoPages('NotFoundPage') as React.LazyExoticComponent<
+  React.ComponentType<{ isAdmin?: boolean }>
+>;
+const PrivacyPolicyPage = infoPages('PrivacyPolicyPage');
+const TermsPage = infoPages('TermsPage');
+
+const FactoryPage = React.lazy(async () => ({
+  default: (await import('./pages/FactoryPage')).FactoryPage,
+}));
+
+const AdminLayout = React.lazy(async () => ({
+  default: (await import('./components/AdminLayout')).AdminLayout,
+}));
 
 const dashboard = lazyPages(() => import('./pages/admin/AdminAuthDashboard'));
 const AdminDashboardPage = dashboard('AdminDashboardPage');
@@ -131,7 +149,7 @@ export const App: React.FC = () => {
         <ScrollToTop />
         <ScrollToTopButton />
         <RouteErrorBoundary>
-        <React.Suspense fallback={<p role="status">Đang tải trang…</p>}>
+        <React.Suspense fallback={null}>
           <Routes>
             {/* Khu vực khách hàng */}
             <Route element={<CustomerLayout />}>
