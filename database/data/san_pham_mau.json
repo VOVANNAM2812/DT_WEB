@@ -1,267 +1,267 @@
 {
-  "phien_ban": 2,
-  "danh_muc": [
-    {
-      "ten_danh_muc": "Yến sào",
-      "mo_ta": "Các sản phẩm yến sào và sữa yến."
-    },
-    {
-      "ten_danh_muc": "Rong nho",
-      "mo_ta": "Các sản phẩm rong nho."
-    }
-  ],
-  "san_pham": [
-    {
-      "ten_san_pham": "KhaNest - Yến chưng đường phèn 70ml",
-      "thuong_hieu": "KhaNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, đường phèn 5,4 g, sợi yến tươi 3,6 g, rong nho 250 mg, chất làm dày (calci lactat, agar, guar gum, xanthan gum, natri alginat), chất bảo quản natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": 0,
-      "hien_thi": 1,
-      "slug": "khanest-yen-chung-duong-phen-70ml",
-      "mo_ta": "KhaNest - Yến chưng đường phèn 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
+    "phien_ban": 2,
+    "danh_muc": [
         {
-          "sku": "KN-YDP70",
-          "ten_quy_cach": "1 hũ 70ml",
-          "thu_tu": 0,
-          "gia_ban": 37000,
-          "so_luong_ton": 60,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/kn-ydp70/01.jpg"
-          ]
+            "ten_danh_muc": "Yến sào",
+            "mo_ta": "Các sản phẩm yến sào và sữa yến."
         },
         {
-          "sku": "KN-YDP70HQ",
-          "ten_quy_cach": "Hộp quà 6 hũ",
-          "thu_tu": 1,
-          "gia_ban": 240000,
-          "so_luong_ton": 12,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/kn-ydp70hq/01.jpg"
-          ]
+            "ten_danh_muc": "Rong nho",
+            "mo_ta": "Các sản phẩm rong nho."
         }
-      ]
-    },
-    {
-      "ten_san_pham": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
-      "thuong_hieu": "KhaNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 3,6 g, đường phèn, rong nho 250 mg, lysine 40 mg, taurine 40 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Theo nhãn, tùy nhu cầu nên dùng từ 2 lọ/ngày, không vượt quá 200 mg taurin/ngày cho trẻ. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "khanest-yen-chung-danh-cho-tre-em-taurine-lysine",
-      "mo_ta": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
+    ],
+    "san_pham": [
         {
-          "sku": "KN-YKT70",
-          "ten_quy_cach": "1 hũ",
-          "thu_tu": 0,
-          "gia_ban": 38000,
-          "so_luong_ton": 45,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/kn-ykt70/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "KhaNest - Yến chưng dành cho trẻ em Canxi",
-      "thuong_hieu": "KhaNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 3,6 g, đường phèn, rong nho 250 mg, canxi 35 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Theo nhãn, trẻ 3–12 tuổi dùng 2 lọ/ngày hoặc nhiều hơn tùy thể trạng và độ tuổi. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "khanest-yen-chung-danh-cho-tre-em-canxi",
-      "mo_ta": "KhaNest - Yến chưng dành cho trẻ em Canxi. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
-        {
-          "sku": "KN-YKC70",
-          "ten_quy_cach": "1 hũ",
-          "thu_tu": 0,
-          "gia_ban": 38000,
-          "so_luong_ton": 45,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/kn-ykc70/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "DTNest - Yến chưng đường phèn 70ml",
-      "thuong_hieu": "DTNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn 6 g, rong nho 250 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": 0,
-      "hien_thi": 1,
-      "slug": "dtnest-yen-chung-duong-phen-70ml",
-      "mo_ta": "DTNest - Yến chưng đường phèn 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
-        {
-          "sku": "DT-YDP70",
-          "ten_quy_cach": "1 hũ 70ml",
-          "thu_tu": 0,
-          "gia_ban": 45000,
-          "so_luong_ton": 60,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-ydp70/01.jpg",
-            "images/products/dt-ydp70/02.jpg"
-          ]
+            "ten_san_pham": "KhaNest - Yến chưng đường phèn 70ml",
+            "thuong_hieu": "KhaNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, đường phèn 5,4 g, sợi yến tươi 3,6 g, rong nho 250 mg, chất làm dày (calci lactat, agar, guar gum, xanthan gum, natri alginat), chất bảo quản natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": 0,
+            "hien_thi": 1,
+            "slug": "khanest-yen-chung-duong-phen-70ml",
+            "mo_ta": "KhaNest - Yến chưng đường phèn 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "KN-YDP70",
+                    "ten_quy_cach": "1 hũ 70ml",
+                    "thu_tu": 0,
+                    "gia_ban": 37000,
+                    "so_luong_ton": 60,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/kn-ydp70/DSC01686.webp"
+                    ]
+                },
+                {
+                    "sku": "KN-YDP70HQ",
+                    "ten_quy_cach": "Hộp quà 6 hũ",
+                    "thu_tu": 1,
+                    "gia_ban": 240000,
+                    "so_luong_ton": 12,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/kn-ydp70hq/DSC01672.webp"
+                    ]
+                }
+            ]
         },
         {
-          "sku": "DT-YDP70HQ",
-          "ten_quy_cach": "Hộp quà 6 hũ",
-          "thu_tu": 1,
-          "gia_ban": 290000,
-          "so_luong_ton": 12,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-ydp70hq/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "DTNest - Yến chưng dành cho trẻ em 70ml",
-      "thuong_hieu": "DTNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn, rong nho 250 mg, taurine 35 mg, lysine 35 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "dtnest-yen-chung-danh-cho-tre-em-70ml",
-      "mo_ta": "DTNest - Yến chưng dành cho trẻ em 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
-        {
-          "sku": "DT-YK70",
-          "ten_quy_cach": "1 hũ 70ml",
-          "thu_tu": 0,
-          "gia_ban": 46000,
-          "so_luong_ton": 50,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-yk70/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "DTNest - Yến chưng không đường 70ml",
-      "thuong_hieu": "DTNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, isomalt 0,6 g, rong nho 250 mg, acesulfam kali, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
-      "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": 1,
-      "hien_thi": 1,
-      "slug": "dtnest-yen-chung-khong-duong-70ml",
-      "mo_ta": "DTNest - Yến chưng không đường 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
-        {
-          "sku": "DT-YKD70",
-          "ten_quy_cach": "1 hũ 70ml",
-          "thu_tu": 0,
-          "gia_ban": 45000,
-          "so_luong_ton": 60,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-ykd70/01.jpg",
-            "images/products/dt-ykd70/02.jpg"
-          ]
+            "ten_san_pham": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+            "thuong_hieu": "KhaNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 3,6 g, đường phèn, rong nho 250 mg, lysine 40 mg, taurine 40 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Theo nhãn, tùy nhu cầu nên dùng từ 2 lọ/ngày, không vượt quá 200 mg taurin/ngày cho trẻ. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "khanest-yen-chung-danh-cho-tre-em-taurine-lysine",
+            "mo_ta": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "KN-YKT70",
+                    "ten_quy_cach": "1 hũ",
+                    "thu_tu": 0,
+                    "gia_ban": 38000,
+                    "so_luong_ton": 45,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/kn-ykt70/DSC09626.webp"
+                    ]
+                }
+            ]
         },
         {
-          "sku": "DT-YKD70HQ",
-          "ten_quy_cach": "Hộp quà 6 hũ",
-          "thu_tu": 1,
-          "gia_ban": 290000,
-          "so_luong_ton": 12,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-ykd70hq/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
-      "thuong_hieu": "DTNest",
-      "danh_muc": "Yến sào",
-      "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn, bột sữa 7% (Whole milk, Premium Creamer), taurin 50 mg, canxi 30 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, chất nhũ hóa Acidmilk, natri benzoat, hương liệu tổng hợp dùng cho thực phẩm.",
-      "cach_dung": "Theo nhãn, tùy nhu cầu nên dùng 1 lọ/ngày, không vượt quá 200 mg taurin/ngày cho trẻ. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "dtnest-tpbs-sua-yen-danh-cho-tre-em-70ml",
-      "mo_ta": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
+            "ten_san_pham": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+            "thuong_hieu": "KhaNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 3,6 g, đường phèn, rong nho 250 mg, canxi 35 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Theo nhãn, trẻ 3–12 tuổi dùng 2 lọ/ngày hoặc nhiều hơn tùy thể trạng và độ tuổi. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "khanest-yen-chung-danh-cho-tre-em-canxi",
+            "mo_ta": "KhaNest - Yến chưng dành cho trẻ em Canxi. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "KN-YKC70",
+                    "ten_quy_cach": "1 hũ",
+                    "thu_tu": 0,
+                    "gia_ban": 38000,
+                    "so_luong_ton": 45,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/kn-ykc70/DSC09637.webp"
+                    ]
+                }
+            ]
+        },
         {
-          "sku": "DT-STK70",
-          "ten_quy_cach": "1 hũ 70ml",
-          "thu_tu": 0,
-          "gia_ban": 60000,
-          "so_luong_ton": 40,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-stk70/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "Okinawa - Rong nho tách nước (Gói zip 100g)",
-      "thuong_hieu": "Okinawa",
-      "danh_muc": "Rong nho",
-      "thanh_phan": "Rong nho tách nước (90%), nước muối bão hòa (10%).",
-      "cach_dung": "Ngâm rong trong 0,5 lít nước sạch 3 phút. Rửa lại 2–3 lần với nước sạch, ngâm nước đá khoảng 3 phút. Để ráo và dùng trong 30 phút. Không chiên, xào, nấu chín hoặc đổ nước xốt trực tiếp lên rong.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "okinawa-rong-nho-tach-nuoc-goi-zip-100g",
-      "mo_ta": "Okinawa - Rong nho tách nước (Gói zip 100g). Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
+            "ten_san_pham": "DTNest - Yến chưng đường phèn 70ml",
+            "thuong_hieu": "DTNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn 6 g, rong nho 250 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": 0,
+            "hien_thi": 1,
+            "slug": "dtnest-yen-chung-duong-phen-70ml",
+            "mo_ta": "DTNest - Yến chưng đường phèn 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-YDP70",
+                    "ten_quy_cach": "1 hũ 70ml",
+                    "thu_tu": 0,
+                    "gia_ban": 45000,
+                    "so_luong_ton": 60,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-ydp70/DSC08840.webp",
+                        "images/products/dt-ydp70/DSC08857.webp"
+                    ]
+                },
+                {
+                    "sku": "DT-YDP70HQ",
+                    "ten_quy_cach": "Hộp quà 6 hũ",
+                    "thu_tu": 1,
+                    "gia_ban": 290000,
+                    "so_luong_ton": 12,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-ydp70hq/DSC08831.webp"
+                    ]
+                }
+            ]
+        },
         {
-          "sku": "DT-RT100",
-          "ten_quy_cach": "1 gói zip 100g",
-          "thu_tu": 0,
-          "gia_ban": 70000,
-          "so_luong_ton": 60,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-rt100/01.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "ten_san_pham": "Okinawa - Rong nho tách nước 240g (Hộp 12 gói)",
-      "thuong_hieu": "Okinawa",
-      "danh_muc": "Rong nho",
-      "thanh_phan": "Rong nho tách nước (90%), nước muối bão hòa (10%).",
-      "cach_dung": "Rửa rong cho bớt mặn, ngâm nước sạch khoảng 3 phút. Vớt ra, ngâm nước đá 2–3 phút. Dùng trực tiếp như rau xanh, chấm xốt mè rang hoặc dầu giấm. Không chiên, xào, nấu chín hoặc đổ nước xốt trực tiếp lên rong.",
-      "khong_duong": null,
-      "hien_thi": 1,
-      "slug": "okinawa-rong-nho-tach-nuoc-240g-hop-12-goi",
-      "mo_ta": "Okinawa - Rong nho tách nước 240g (Hộp 12 gói). Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
-      "quy_cach": [
+            "ten_san_pham": "DTNest - Yến chưng dành cho trẻ em 70ml",
+            "thuong_hieu": "DTNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn, rong nho 250 mg, taurine 35 mg, lysine 35 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "dtnest-yen-chung-danh-cho-tre-em-70ml",
+            "mo_ta": "DTNest - Yến chưng dành cho trẻ em 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-YK70",
+                    "ten_quy_cach": "1 hũ 70ml",
+                    "thu_tu": 0,
+                    "gia_ban": 46000,
+                    "so_luong_ton": 50,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-yk70/DSC01621.webp"
+                    ]
+                }
+            ]
+        },
         {
-          "sku": "DT-RH240",
-          "ten_quy_cach": "Hộp 12 gói, tổng 240g",
-          "thu_tu": 0,
-          "gia_ban": 190000,
-          "so_luong_ton": 30,
-          "hien_thi": 1,
-          "hinh_anh": [
-            "images/products/dt-rh240/01.jpg",
-            "images/products/dt-rh240/02.jpg"
-          ]
+            "ten_san_pham": "DTNest - Yến chưng không đường 70ml",
+            "thuong_hieu": "DTNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, isomalt 0,6 g, rong nho 250 mg, acesulfam kali, calci lactat, agar, guar gum, xanthan gum, natri alginat, natri benzoat, hương liệu tổng hợp dùng trong thực phẩm.",
+            "cach_dung": "Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": 1,
+            "hien_thi": 1,
+            "slug": "dtnest-yen-chung-khong-duong-70ml",
+            "mo_ta": "DTNest - Yến chưng không đường 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-YKD70",
+                    "ten_quy_cach": "1 hũ 70ml",
+                    "thu_tu": 0,
+                    "gia_ban": 45000,
+                    "so_luong_ton": 60,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-ykd70/DSC07803.webp",
+                        "images/products/dt-ykd70/DSC07804.webp"
+                    ]
+                },
+                {
+                    "sku": "DT-YKD70HQ",
+                    "ten_quy_cach": "Hộp quà 6 hũ",
+                    "thu_tu": 1,
+                    "gia_ban": 290000,
+                    "so_luong_ton": 12,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-ykd70hq/DSC07813.webp"
+                    ]
+                }
+            ]
+        },
+        {
+            "ten_san_pham": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+            "thuong_hieu": "DTNest",
+            "danh_muc": "Yến sào",
+            "thanh_phan": "Mỗi lọ 70 ml chứa nước, sợi yến tươi 6 g, đường phèn, bột sữa 7% (Whole milk, Premium Creamer), taurin 50 mg, canxi 30 mg, calci lactat, agar, guar gum, xanthan gum, natri alginat, chất nhũ hóa Acidmilk, natri benzoat, hương liệu tổng hợp dùng cho thực phẩm.",
+            "cach_dung": "Theo nhãn, tùy nhu cầu nên dùng 1 lọ/ngày, không vượt quá 200 mg taurin/ngày cho trẻ. Lắc nhẹ trước khi dùng. Dùng ngay sau khi mở nắp. Ngon hơn khi dùng lạnh.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "dtnest-tpbs-sua-yen-danh-cho-tre-em-70ml",
+            "mo_ta": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml. Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-STK70",
+                    "ten_quy_cach": "1 hũ 70ml",
+                    "thu_tu": 0,
+                    "gia_ban": 60000,
+                    "so_luong_ton": 40,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-stk70/DSC08848.webp"
+                    ]
+                }
+            ]
+        },
+        {
+            "ten_san_pham": "Okinawa - Rong nho tách nước (Gói zip 100g)",
+            "thuong_hieu": "Okinawa",
+            "danh_muc": "Rong nho",
+            "thanh_phan": "Rong nho tách nước (90%), nước muối bão hòa (10%).",
+            "cach_dung": "Ngâm rong trong 0,5 lít nước sạch 3 phút. Rửa lại 2–3 lần với nước sạch, ngâm nước đá khoảng 3 phút. Để ráo và dùng trong 30 phút. Không chiên, xào, nấu chín hoặc đổ nước xốt trực tiếp lên rong.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "okinawa-rong-nho-tach-nuoc-goi-zip-100g",
+            "mo_ta": "Okinawa - Rong nho tách nước (Gói zip 100g). Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-RT100",
+                    "ten_quy_cach": "1 gói zip 100g",
+                    "thu_tu": 0,
+                    "gia_ban": 70000,
+                    "so_luong_ton": 60,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-rt100/DSC00902.webp"
+                    ]
+                }
+            ]
+        },
+        {
+            "ten_san_pham": "Okinawa - Rong nho tách nước 240g (Hộp 12 gói)",
+            "thuong_hieu": "Okinawa",
+            "danh_muc": "Rong nho",
+            "thanh_phan": "Rong nho tách nước (90%), nước muối bão hòa (10%).",
+            "cach_dung": "Rửa rong cho bớt mặn, ngâm nước sạch khoảng 3 phút. Vớt ra, ngâm nước đá 2–3 phút. Dùng trực tiếp như rau xanh, chấm xốt mè rang hoặc dầu giấm. Không chiên, xào, nấu chín hoặc đổ nước xốt trực tiếp lên rong.",
+            "khong_duong": null,
+            "hien_thi": 1,
+            "slug": "okinawa-rong-nho-tach-nuoc-240g-hop-12-goi",
+            "mo_ta": "Okinawa - Rong nho tách nước 240g (Hộp 12 gói). Chọn quy cách để xem giá, tồn kho và ảnh tương ứng.",
+            "quy_cach": [
+                {
+                    "sku": "DT-RH240",
+                    "ten_quy_cach": "Hộp 12 gói, tổng 240g",
+                    "thu_tu": 0,
+                    "gia_ban": 190000,
+                    "so_luong_ton": 30,
+                    "hien_thi": 1,
+                    "hinh_anh": [
+                        "images/products/dt-rh240/DSC09611.webp",
+                        "images/products/dt-rh240/DSC09614.webp"
+                    ]
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }

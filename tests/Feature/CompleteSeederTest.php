@@ -48,6 +48,11 @@ class CompleteSeederTest extends TestCase
             $photos = DB::table('anh_quy_cach')->where('ma_quy_cach', $variant->ma_quy_cach)->pluck('duong_dan_anh');
             $this->assertNotEmpty($photos);
             $this->assertSame($photos->count(), $photos->unique()->count());
+            $skuPrefix = 'images/products/'.strtolower($variant->sku).'/';
+            foreach ($photos as $photo) {
+                $this->assertStringStartsWith($skuPrefix, $photo);
+                $this->assertStringEndsWith('.webp', $photo);
+            }
         }
         $this->assertDatabaseMissing('quy_cach', ['sku' => 'DT-YK70HQ']);
         $this->assertDatabaseMissing('quy_cach', ['sku' => 'KS-RN100']);

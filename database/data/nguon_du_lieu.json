@@ -1,110 +1,110 @@
 {
-  "bang_gia": {
-    "ten": "Bảng giá 10/26.pdf",
-    "url": "https://drive.google.com/file/d/1JLoJGnLLFzuYln1guDENZpxL9Xf5Ga7T/view",
-    "cot_gia": "Giá bán lẻ, đã gồm VAT",
-    "trang": [
-      1,
-      2,
-      3
+    "bang_gia": {
+        "ten": "Bảng giá 10/26.pdf",
+        "url": "https://drive.google.com/file/d/1JLoJGnLLFzuYln1guDENZpxL9Xf5Ga7T/view",
+        "cot_gia": "Giá bán lẻ, đã gồm VAT",
+        "trang": [
+            1,
+            2,
+            3
+        ]
+    },
+    "luu_y": [
+        "Tồn kho là số giả lập phục vụ phát triển.",
+        "Giá theo bảng giá 10/2026, cần xác nhận lại trước khi bán thật.",
+        "Thành phần, cách dùng và điểm đánh giá để NULL khi chưa có nội dung được duyệt.",
+        "Ảnh được giảm kích thước tối đa 1200px, giữ tỷ lệ; không thay nội dung."
+    ],
+    "anh": [
+        {
+            "sku": "KN-YDP70",
+            "tep_du_an": "public/images/products/kn-ydp70/DSC01686.webp",
+            "ten_anh_goc": "DSC01686.jpg",
+            "url": "https://drive.google.com/file/d/1rT40gzucBHaH7k1b_GdmOx7rSdbR1ple/view?usp=drivesdk"
+        },
+        {
+            "sku": "KN-YDP70HQ",
+            "tep_du_an": "public/images/products/kn-ydp70hq/DSC01672.webp",
+            "ten_anh_goc": "DSC01672.jpg",
+            "url": "https://drive.google.com/file/d/1QDDALIKvVn8hSBg4Y8p6YCalT3JA0pr9/view?usp=drivesdk"
+        },
+        {
+            "sku": "KN-YKT70",
+            "tep_du_an": "public/images/products/kn-ykt70/DSC09626.webp",
+            "ten_anh_goc": "DSC09626.jpg",
+            "url": "https://drive.google.com/file/d/1SZzqtSIv_Y2dec3cxLOAlgqyJ7k5_my7/view?usp=drivesdk"
+        },
+        {
+            "sku": "KN-YKC70",
+            "tep_du_an": "public/images/products/kn-ykc70/DSC09637.webp",
+            "ten_anh_goc": "DSC09637.jpg",
+            "url": "https://drive.google.com/file/d/1CeEsIdsFeZsUKdZtJdfVEQeYSMC-g2pI/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YDP70",
+            "tep_du_an": "public/images/products/dt-ydp70/DSC08840.webp",
+            "ten_anh_goc": "DSC08840.jpg",
+            "url": "https://drive.google.com/file/d/1teV9b0vcbJNh5Ntn1EfWcNdYYUCCfZeN/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YDP70",
+            "tep_du_an": "public/images/products/dt-ydp70/DSC08857.webp",
+            "ten_anh_goc": "DSC08857.jpg",
+            "url": "https://drive.google.com/file/d/15PfphznhSTmG0cPi91k3VVnHTlZqO3CF/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YDP70HQ",
+            "tep_du_an": "public/images/products/dt-ydp70hq/DSC08831.webp",
+            "ten_anh_goc": "DSC08831.jpg",
+            "url": "https://drive.google.com/file/d/1GZZCqziQkYm1nGjCA6t_OXYdZqzqaLn9/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YK70",
+            "tep_du_an": "public/images/products/dt-yk70/DSC01621.webp",
+            "ten_anh_goc": "DSC01621.jpg",
+            "url": "https://drive.google.com/file/d/1bk4Ud7iuoaHLiB3hb2GkxRK9o4rzamDh/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YKD70",
+            "tep_du_an": "public/images/products/dt-ykd70/DSC07803.webp",
+            "ten_anh_goc": "DSC07803.jpg",
+            "url": "https://drive.google.com/file/d/1rPxmUh5hD81hDlwyvblhlBc9B4b878qw/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YKD70",
+            "tep_du_an": "public/images/products/dt-ykd70/DSC07804.webp",
+            "ten_anh_goc": "DSC07804.jpg",
+            "url": "https://drive.google.com/file/d/1gBQWknABQG3J76R0zvTVyOo1iU5K0bTi/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-YKD70HQ",
+            "tep_du_an": "public/images/products/dt-ykd70hq/DSC07813.webp",
+            "ten_anh_goc": "DSC07813.jpg",
+            "url": "https://drive.google.com/file/d/1G0xXaChrRtdfRdGVhta1driXkIoQQNgC/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-STK70",
+            "tep_du_an": "public/images/products/dt-stk70/DSC08848.webp",
+            "ten_anh_goc": "DSC08848.jpg",
+            "url": "https://drive.google.com/file/d/1tVnng7sD8NlL3j32CzTRUsKDbxynan18/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-RT100",
+            "tep_du_an": "public/images/products/dt-rt100/DSC00902.webp",
+            "ten_anh_goc": "Bản sao của Bản sao của DSC00902.jpg",
+            "url": "https://drive.google.com/file/d/1OnXkISEBCU9cO_N5OVqVLoIC-xp5v7io/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-RH240",
+            "tep_du_an": "public/images/products/dt-rh240/DSC09611.webp",
+            "ten_anh_goc": "DSC09611.jpg",
+            "url": "https://drive.google.com/file/d/1hHd_pPwp-FOoppyAS8wXVWSH3aFG8yAP/view?usp=drivesdk"
+        },
+        {
+            "sku": "DT-RH240",
+            "tep_du_an": "public/images/products/dt-rh240/DSC09614.webp",
+            "ten_anh_goc": "DSC09614.jpg",
+            "url": "https://drive.google.com/file/d/1VjlR1fpk856tVvbKNLFsztILpLhIG6Ja/view?usp=drivesdk"
+        }
     ]
-  },
-  "luu_y": [
-    "Tồn kho là số giả lập phục vụ phát triển.",
-    "Giá theo bảng giá 10/2026, cần xác nhận lại trước khi bán thật.",
-    "Thành phần, cách dùng và điểm đánh giá để NULL khi chưa có nội dung được duyệt.",
-    "Ảnh được giảm kích thước tối đa 1200px, giữ tỷ lệ; không thay nội dung."
-  ],
-  "anh": [
-    {
-      "sku": "KN-YDP70",
-      "tep_du_an": "public/images/products/kn-ydp70/01.jpg",
-      "ten_anh_goc": "DSC01686.jpg",
-      "url": "https://drive.google.com/file/d/1rT40gzucBHaH7k1b_GdmOx7rSdbR1ple/view?usp=drivesdk"
-    },
-    {
-      "sku": "KN-YDP70HQ",
-      "tep_du_an": "public/images/products/kn-ydp70hq/01.jpg",
-      "ten_anh_goc": "DSC01672.jpg",
-      "url": "https://drive.google.com/file/d/1QDDALIKvVn8hSBg4Y8p6YCalT3JA0pr9/view?usp=drivesdk"
-    },
-    {
-      "sku": "KN-YKT70",
-      "tep_du_an": "public/images/products/kn-ykt70/01.jpg",
-      "ten_anh_goc": "DSC09626.jpg",
-      "url": "https://drive.google.com/file/d/1SZzqtSIv_Y2dec3cxLOAlgqyJ7k5_my7/view?usp=drivesdk"
-    },
-    {
-      "sku": "KN-YKC70",
-      "tep_du_an": "public/images/products/kn-ykc70/01.jpg",
-      "ten_anh_goc": "DSC09637.jpg",
-      "url": "https://drive.google.com/file/d/1CeEsIdsFeZsUKdZtJdfVEQeYSMC-g2pI/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YDP70",
-      "tep_du_an": "public/images/products/dt-ydp70/01.jpg",
-      "ten_anh_goc": "DSC08840.jpg",
-      "url": "https://drive.google.com/file/d/1teV9b0vcbJNh5Ntn1EfWcNdYYUCCfZeN/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YDP70",
-      "tep_du_an": "public/images/products/dt-ydp70/02.jpg",
-      "ten_anh_goc": "DSC08857.jpg",
-      "url": "https://drive.google.com/file/d/15PfphznhSTmG0cPi91k3VVnHTlZqO3CF/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YDP70HQ",
-      "tep_du_an": "public/images/products/dt-ydp70hq/01.jpg",
-      "ten_anh_goc": "DSC08831.jpg",
-      "url": "https://drive.google.com/file/d/1GZZCqziQkYm1nGjCA6t_OXYdZqzqaLn9/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YK70",
-      "tep_du_an": "public/images/products/dt-yk70/01.jpg",
-      "ten_anh_goc": "DSC01621.jpg",
-      "url": "https://drive.google.com/file/d/1bk4Ud7iuoaHLiB3hb2GkxRK9o4rzamDh/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YKD70",
-      "tep_du_an": "public/images/products/dt-ykd70/01.jpg",
-      "ten_anh_goc": "DSC07803.jpg",
-      "url": "https://drive.google.com/file/d/1rPxmUh5hD81hDlwyvblhlBc9B4b878qw/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YKD70",
-      "tep_du_an": "public/images/products/dt-ykd70/02.jpg",
-      "ten_anh_goc": "DSC07804.jpg",
-      "url": "https://drive.google.com/file/d/1gBQWknABQG3J76R0zvTVyOo1iU5K0bTi/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-YKD70HQ",
-      "tep_du_an": "public/images/products/dt-ykd70hq/01.jpg",
-      "ten_anh_goc": "DSC07813.jpg",
-      "url": "https://drive.google.com/file/d/1G0xXaChrRtdfRdGVhta1driXkIoQQNgC/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-STK70",
-      "tep_du_an": "public/images/products/dt-stk70/01.jpg",
-      "ten_anh_goc": "DSC08848.jpg",
-      "url": "https://drive.google.com/file/d/1tVnng7sD8NlL3j32CzTRUsKDbxynan18/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-RT100",
-      "tep_du_an": "public/images/products/dt-rt100/01.jpg",
-      "ten_anh_goc": "Báº£n sao cá»§a Báº£n sao cá»§a DSC00902.jpg",
-      "url": "https://drive.google.com/file/d/1OnXkISEBCU9cO_N5OVqVLoIC-xp5v7io/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-RH240",
-      "tep_du_an": "public/images/products/dt-rh240/01.jpg",
-      "ten_anh_goc": "DSC09611.jpg",
-      "url": "https://drive.google.com/file/d/1hHd_pPwp-FOoppyAS8wXVWSH3aFG8yAP/view?usp=drivesdk"
-    },
-    {
-      "sku": "DT-RH240",
-      "tep_du_an": "public/images/products/dt-rh240/02.jpg",
-      "ten_anh_goc": "DSC09614.jpg",
-      "url": "https://drive.google.com/file/d/1VjlR1fpk856tVvbKNLFsztILpLhIG6Ja/view?usp=drivesdk"
-    }
-  ]
 }

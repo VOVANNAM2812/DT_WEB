@@ -15,7 +15,7 @@ Lệnh thứ hai tự gọi lệnh thứ nhất. Chạy lại không đặt lạ
 
 - Bản đối chiếu ngày 16/12/2026 từ [Google Sheet sản phẩm](https://docs.google.com/spreadsheets/d/1GcX-i-rPZhJd936nCnUFedHbvRoF0vH6MbNQdk4zfzQ/edit?gid=0). Dùng tên, thương hiệu, quy cách, SKU, giá bán lẻ cột G (PDF tháng 10/2026), ảnh khớp SKU và nhãn có thể áp dụng. Không lấy giá thùng, không tự đặt giá. File `data/san_pham_day_du.json` là bản tĩnh, chạy không cần Drive.
 - 35/58 dòng đủ tên, quy cách, giá và ảnh riêng. 22 dòng không có ảnh riêng (STT 15, 31–32, 39–57). STT 58 Khasea có 6 ảnh nhưng chưa có giá và quy cách. Không thay bằng ảnh hoặc giá của sản phẩm khác.
-- 149 ảnh từ tab Ảnh sản phẩm. Trong đó 15 ảnh có sẵn dùng bản thu nhỏ cùng nguồn theo `data/nguon_du_lieu.json`. 134 ảnh còn lại từ `public/images/products/drive-catalog`.
+- 149 ảnh sản phẩm được chuyển sang định dạng `.webp` giữ nguyên tên ảnh gốc từ thư mục `Thông tin sản phẩm_` và đặt theo đường dẫn `public/images/products/<mã>/<tên-ảnh-gốc>.webp` (không xóa các ảnh hiện có trong dự án).
 - Giữ hai danh mục Yến sào và Rong nho. Chè Yến thuộc Yến sào và có thêm danh mục Rong nho. Bản trống có 14 sản phẩm. Khi nâng cấp bộ nhỏ, giữ hai mã sản phẩm Okinawa đã tách theo túi zip và hộp, thêm hộp 100 g vào nhóm hộp, rút gọn tên hộp cũ nếu còn nguyên tên mẫu. Kết quả có 15 sản phẩm, vẫn 35 SKU.
 - Dùng quy cách theo PDF cho CYH4, HCYTT. Giữ SKU riêng dù mã vạch có điểm cần xác nhận. Không điền thành phần Canxi KhaNest khi nhãn hũ và lốc lệch đơn vị. Thông tin nhãn hộp Okinawa 240 g chỉ áp dụng cho hộp đó. Các trường chưa xác nhận có thể để trống. Tồn kho giả lập, SKU và giá gốc đều có nguồn.
 

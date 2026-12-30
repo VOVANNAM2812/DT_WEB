@@ -59,7 +59,8 @@ class SanPhamMauDataTest extends TestCase
                 $hasGallery = $hasGallery || count($variant['hinh_anh']) > 1;
 
                 foreach ($variant['hinh_anh'] as $path) {
-                    $this->assertStringStartsWith('images/products/', $path);
+                    $this->assertStringStartsWith('images/products/'.strtolower($variant['sku']).'/', $path);
+                    $this->assertStringEndsWith('.webp', $path);
                     $this->assertStringNotContainsString('..', $path);
                     $this->assertContains('public/'.$path, $paths);
                     $source = collect($sources['anh'])->firstWhere('tep_du_an', 'public/'.$path);

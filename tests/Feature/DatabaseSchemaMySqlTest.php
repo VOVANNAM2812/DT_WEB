@@ -48,7 +48,7 @@ class DatabaseSchemaMySqlTest extends TestCase
         $this->assertNotSame($jar->gia_ban, $gift->gia_ban);
         $this->assertNotSame($jar->so_luong_ton, $gift->so_luong_ton);
         $this->assertSame(2, DB::table('anh_quy_cach')->where('ma_quy_cach', $jar->ma_quy_cach)->count());
-        $this->assertSame('images/products/dt-ydp70hq/01.jpg', DB::table('anh_quy_cach')
+        $this->assertSame('images/products/dt-ydp70hq/DSC08831.webp', DB::table('anh_quy_cach')
             ->where('ma_quy_cach', $gift->ma_quy_cach)->value('duong_dan_anh'));
     }
 

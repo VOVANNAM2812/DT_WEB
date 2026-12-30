@@ -81,8 +81,25 @@ class DanhMucDayDuSeeder extends Seeder
     {
         $images = $data['hinh_anh'];
         unset($data['hinh_anh']);
+        $skuDir = strtolower(trim($data['sku']));
         $id = DB::table('quy_cach')->where('sku', $data['sku'])->value('ma_quy_cach')
             ?? DB::table('quy_cach')->insertGetId(['ma_san_pham' => $product, ...$data], 'ma_quy_cach');
+
+        // Nâng cấp đường dẫn ảnh cũ (drive-catalog hoặc <mã>/0N.jpg|webp) sang <mã>/<tên-ảnh-gốc>.webp
+        // mà không xóa ảnh quản trị viên tự tải lên và giữ nguyên tính chạy lặp lại.
+        $legacyIds = DB::table('anh_quy_cach')->where('ma_quy_cach', $id)->get()
+            ->filter(function (object $row) use ($skuDir): bool {
+                $path = ltrim((string) $row->duong_dan_anh, '/');
+
+                return str_starts_with($path, 'images/products/drive-catalog/')
+                    || preg_match('#^images/products/'.preg_quote($skuDir, '#').'/(?:\d{2}\.(?:jpg|webp)|Bản sao của .+\.webp)$#iu', $path) === 1;
+            })
+            ->pluck('ma_anh')
+            ->all();
+        if ($legacyIds !== []) {
+            DB::table('anh_quy_cach')->whereIn('ma_anh', $legacyIds)->delete();
+        }
+
         $existing = DB::table('anh_quy_cach')->where('ma_quy_cach', $id)->pluck('thu_tu', 'duong_dan_anh');
         $position = $existing->isEmpty() ? 0 : $existing->max() + 1;
         foreach ($images as $path) {

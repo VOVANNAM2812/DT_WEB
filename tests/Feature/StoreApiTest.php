@@ -286,7 +286,7 @@ class StoreApiTest extends StoreTestCase
         $this->login();
         $payload = ['product' => ['ma_danh_muc' => 1, 'ten_san_pham' => 'Sản phẩm kiểm thử', 'slug' => 'san-pham-kiem-thu', 'hien_thi' => 1],
             'variants' => [['sku' => 'TEST-WEB', 'ten_quy_cach' => 'Hộp', 'thu_tu' => 0, 'gia_ban' => 100000,
-                'so_luong_ton' => 5, 'hien_thi' => 1, 'imageUrls' => ['images/products/dt-ydp70/01.jpg']]],
+                'so_luong_ton' => 5, 'hien_thi' => 1, 'imageUrls' => ['images/products/dt-ydp70/DSC08840.webp']]],
             'promotionIds' => [], 'extraCategoryIds' => []];
         $result = $this->action('product_save', $payload)->assertOk();
         $id = $result->json('maSanPham');
