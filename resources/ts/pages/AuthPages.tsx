@@ -69,8 +69,11 @@ export const LoginPage: React.FC = () => {
 
   const handlePhoneChange = (raw: string) => {
     if (isPhoneLocked) return;
-    const cleaned = raw.replace(/[^0-9]/g, '').slice(0, 10);
-    setPhone(cleaned);
+    let digits = raw.trim().replace(/^\+84\s*/, '0').replace(/[^0-9]/g, '');
+    if (/^84[0-9]{9}$/.test(digits)) {
+      digits = '0' + digits.slice(2);
+    }
+    setPhone(digits.slice(0, 10));
     if (error) setError('');
   };
 
@@ -191,7 +194,7 @@ export const LoginPage: React.FC = () => {
                 id="login-phone-input"
                 type="tel"
                 required
-                maxLength={10}
+                maxLength={15}
                 inputMode="numeric"
                 autoComplete="tel"
                 disabled={isPhoneLocked}

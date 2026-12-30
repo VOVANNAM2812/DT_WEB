@@ -79,4 +79,49 @@ class CompanyOtpTest extends TestCase
             $this->assertSame('vui lòng đợi 10 phút rồi thử lại...', $e->getMessage());
         }
     }
+
+    public function test_normalizes_root_otp_url_without_sign_in_path(): void
+    {
+        config(['services.otp.url' => 'https://otp.invalid']);
+        Http::fake([
+            'https://otp.invalid/sign-in/create-otp' => Http::response(['success' => 1], 200),
+            'https://otp.invalid/sign-in' => Http::response(['success' => 'true'], 200),
+        ]);
+
+        $otp = app(CompanyOtp::class);
+        $otp->send('0908111222');
+        $otp->verify('0908111222', '123456');
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_requires_otp_url_from_env_without_hardcoded_fallback(): void
+    {
+        config(['services.otp.url' => '']);
+        Http::fake();
+
+        try {
+            app(CompanyOtp::class)->send('0908111222');
+            $this->fail('Expected 503 HttpException');
+        } catch (HttpException $e) {
+            $this->assertSame(503, $e->getStatusCode());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_sanitizes_html_error_page_on_429(): void
+    {
+        Http::fake([
+            'https://otp.invalid/sign-in/create-otp' => Http::response('<!DOCTYPE html><html><body>Too Many Requests</body></html>', 429),
+        ]);
+
+        try {
+            app(CompanyOtp::class)->send('0908111222');
+            $this->fail('Expected 429 HttpException');
+        } catch (HttpException $e) {
+            $this->assertSame(429, $e->getStatusCode());
+            $this->assertSame('Vui lòng đợi trước khi thử lại.', $e->getMessage());
+        }
+    }
 }

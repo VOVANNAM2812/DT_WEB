@@ -118,11 +118,17 @@ class StoreController extends Controller
         $phone = $r->validate(['phone' => ['required', 'string', 'regex:/^0[0-9]{9}$/']])['phone'];
         $key = 'otp-phone:'.hash('sha256', $phone);
         $ipKey = 'otp-ip:'.$r->ip();
-        abort_if(RateLimiter::tooManyAttempts($key, 1) || RateLimiter::tooManyAttempts($ipKey, 5),
-            429, 'Vui lòng đợi 60 giây trước khi gửi lại mã.');
-        RateLimiter::hit($key, 60);
+        if (RateLimiter::tooManyAttempts($key, 1) || RateLimiter::tooManyAttempts($ipKey, 5)) {
+            $waitSeconds = max(
+                RateLimiter::tooManyAttempts($key, 1) ? RateLimiter::availableIn($key) : 0,
+                RateLimiter::tooManyAttempts($ipKey, 5) ? RateLimiter::availableIn($ipKey) : 0,
+                1
+            );
+            abort(429, "Vui lòng đợi {$waitSeconds} giây trước khi gửi lại mã.");
+        }
         RateLimiter::hit($ipKey, 60);
         $this->otp->send($phone);
+        RateLimiter::hit($key, 30);
 
         // Only the provider knows the OTP. Bind its challenge to this browser.
         $token = Str::random(64);
@@ -149,7 +155,14 @@ class StoreController extends Controller
             throw ValidationException::withMessages(['code' => 'Mã đã dùng, hết hạn hoặc vượt số lần thử.']);
         }
 
-        $this->otp->verify($data['phone'], (string) $data['code']);
+        try {
+            $this->otp->verify($data['phone'], (string) $data['code']);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            (clone $challenge)->where('so_lan_thu', '>', 0)->decrement('so_lan_thu');
+            throw $e;
+        }
         $customerId = DB::transaction(function () use ($data, $challenge) {
             $now = time();
             if (! $challenge->where('het_han_luc', '>', $now)->update(['da_dung_luc' => $now])) {

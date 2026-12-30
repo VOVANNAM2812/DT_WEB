@@ -29,7 +29,7 @@ return [
     ],
 
     'otp' => [
-        'url' => env('OTP_URL', 'https://besieuthidt.io.vn/sign-in'),
+        'url' => env('OTP_URL', ''),
         'send_field' => env('OTP_SEND_SUCCESS_FIELD', 'success'),
         'verify_field' => env('OTP_VERIFY_SUCCESS_FIELD', 'success'),
     ],
